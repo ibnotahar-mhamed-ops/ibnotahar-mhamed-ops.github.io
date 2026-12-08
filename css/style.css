@@ -561,7 +561,8 @@ body {
   height: min(58vh, 520px);
   display: flex;
   flex-direction: column;
-  background: rgba(4, 7, 11, 0.97);
+  background: rgba(4, 7, 11, 0.985);
+  backdrop-filter: blur(10px);
   border: 1px solid var(--line-strong);
   border-top: none;
   border-radius: 0 0 12px 12px;
@@ -645,4 +646,21 @@ body {
   .term-body { font-size: 12px; }
   .term-input { font-size: 16px; }          /* évite le zoom automatique sur iPhone */
   .term-prompt { font-size: 11px; }
+}
+
+/* ---------- 15. SCAN + UPTIME ---------- */
+.status-uptime { color: var(--muted); }
+
+.scan-wave {
+  fill: rgba(46, 242, 160, 0.03);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 8px var(--accent));
+}
+
+@media (max-width: 700px) {
+  .status-uptime,
+  .status-clock { display: none; }    /* barre d'état trop étroite sur téléphone */
+  .status-text { margin-right: auto; white-space: nowrap; }
+  .status-cv, .status-term { white-space: nowrap; }
 }

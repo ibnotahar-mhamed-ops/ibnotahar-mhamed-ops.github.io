@@ -34,16 +34,21 @@ function center(el) {
 
 // ---------- 3. LA CONSOLE (effet machine à écrire) ----------
 let typingTimer;
-function log(text) {
+function log(text, instant = false) {
   clearInterval(typingTimer);
   const full = "> " + text;
+  if (instant || reduceMotion) {             // affichage immédiat (lignes du scan)
+    consoleEl.textContent = full;
+    consoleEl.appendChild(cursor);
+    return;
+  }
   let i = 0;
   typingTimer = setInterval(() => {
     i++;
     consoleEl.textContent = full.slice(0, i);
-    consoleEl.appendChild(cursor);            // remet le curseur clignotant à la fin
+    consoleEl.appendChild(cursor);
     if (i >= full.length) clearInterval(typingTimer);
-  }, reduceMotion ? 0 : 18);
+  }, 18);
 }
 
 // ---------- 4. DESSINER LES CÂBLES ----------
@@ -70,25 +75,65 @@ function linkOf(node) {
   return svg.querySelector(`.link[data-target="${node.dataset.target}"]`);
 }
 
-// ---------- 5. SÉQUENCE DE DÉMARRAGE ----------
+// ---------- 5. SÉQUENCE DE DÉMARRAGE : SCAN NMAP ----------
 async function boot() {
   drawLinks();
-  log("Initialisation du réseau...");
-  await wait(500);
+  log("nmap -sn 10.0.0.0/24 — démarrage du scan…");
+  await wait(900);
   core.classList.add("is-online");
 
-  for (const node of nodes) {                   // allume les nœuds un par un
-    await wait(220);
-    node.classList.add("is-online");
-    linkOf(node).classList.add("is-drawn");
-  }
+  // Les nœuds sont classés du plus proche au plus éloigné du routeur central
+  const c = center(core);
+  const targets = nodes
+    .map((node) => {
+      const p = center(node);
+      return { node, dist: Math.hypot(p.x - c.x, p.y - c.y) };
+    })
+    .sort((a, b) => a.dist - b.dist);
+
+  // Une onde circulaire part du routeur : chaque nœud s'allume quand elle l'atteint
+  const wave = document.createElementNS(SVG_NS, "circle");
+  wave.setAttribute("cx", c.x);
+  wave.setAttribute("cy", c.y);
+  wave.classList.add("scan-wave");
+  svg.appendChild(wave);
+
+  const maxR = targets[targets.length - 1].dist + 60;
+  const duration = reduceMotion ? 1 : 2000;
+  const start = performance.now();
+  let found = 0;
+
+  await new Promise((resolve) => {
+    function step(now) {
+      const t = Math.min(Math.max((now - start) / duration, 0), 1);
+      const r = Math.max(0, maxR * t);
+      wave.setAttribute("r", r);
+      wave.style.opacity = 1 - t;
+
+      while (found < targets.length && targets[found].dist <= r) {
+        const { node } = targets[found];
+        node.classList.add("is-online");
+        linkOf(node).classList.add("is-drawn");
+        log(`Hôte découvert : ${node.dataset.ip} (${node.dataset.target}) — up`, true);
+        found++;
+      }
+
+      if (t < 1) {
+        requestAnimationFrame(step);
+      } else {
+        wave.remove();
+        resolve();
+      }
+    }
+    requestAnimationFrame(step);
+  });
 
   await wait(400);
-  log("Réseau opérationnel — cliquez sur un nœud pour l'interroger");
+  log(`Scan terminé : ${nodes.length + 1} hôtes actifs — cliquez sur un nœud ou ouvrez le >_ terminal`);
 
   // Si l'adresse contient #projets (par ex.), on ouvre directement ce nœud
-  const start = nodes.find((n) => "#" + n.dataset.target === location.hash);
-  if (start) start.click();
+  const startNode = nodes.find((n) => "#" + n.dataset.target === location.hash);
+  if (startNode) startNode.click();
 }
 
 // ---------- 6. ENVOYER UN PAQUET LE LONG DU CÂBLE ----------
@@ -188,7 +233,6 @@ setInterval(updatePing, 2000);
 // ---------- 10. REDESSINER LES CÂBLES SI LA FENÊTRE CHANGE DE TAILLE ----------
 window.addEventListener("resize", drawLinks);
 
-// ---------- 11. C'EST PARTI ----------
 // ---------- 12. SCHÉMAS D'ARCHITECTURE (afficher / masquer) ----------
 document.querySelectorAll(".arch-toggle").forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -209,7 +253,7 @@ const termToggle = document.getElementById("term-toggle");
 const PROMPT     = "visiteur@net-mhamed:~$";
 
 const sections = nodes.map((n) => n.dataset.target);   // profil, competences, projets…
-const history = [];
+const cmdHistory = [];   // (pas « history » : ce nom cacherait window.history)
 let historyIndex = 0;
 
 // Protège l'affichage contre le HTML tapé par le visiteur
@@ -248,6 +292,8 @@ const commands = {
       ["skills", "compétences techniques"],
       ["contact", "me contacter"],
       ["cv", "télécharger mon CV"],
+      ["nmap", "scanner le réseau"],
+      ["uptime", "depuis quand je suis « en ligne »"],
       ["history · date · clear · exit", "outils du terminal"],
     ];
     print("Commandes disponibles :", "t-muted");
@@ -341,7 +387,7 @@ const commands = {
     a.click();
   },
 
-  history() { history.forEach((h, i) => print(`${String(i + 1).padStart(3, " ")}  ${esc(h)}`)); },
+  history() { cmdHistory.forEach((h, i) => print(`${String(i + 1).padStart(3, " ")}  ${esc(h)}`)); },
   date()    { print(new Date().toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "medium" })); },
   clear()   { termOutput.innerHTML = ""; },
   exit()    { closeTerminal(); },
@@ -354,8 +400,8 @@ commands["?"] = commands.help;
 async function run(raw) {
   print(`<span class="t-prompt">${PROMPT}</span> ${esc(raw)}`);
   if (!raw) return;
-  history.push(raw);
-  historyIndex = history.length;
+  cmdHistory.push(raw);
+  historyIndex = cmdHistory.length;
 
   const [cmd, ...rest] = raw.trim().split(/\s+/);
   const fn = commands[clean(cmd)];
@@ -380,11 +426,11 @@ termForm.addEventListener("submit", (e) => {
 termInput.addEventListener("keydown", (e) => {
   if (e.key === "ArrowUp" && historyIndex > 0) {
     historyIndex--;
-    termInput.value = history[historyIndex];
+    termInput.value = cmdHistory[historyIndex];
     e.preventDefault();
   } else if (e.key === "ArrowDown") {
-    historyIndex = Math.min(historyIndex + 1, history.length);
-    termInput.value = history[historyIndex] || "";
+    historyIndex = Math.min(historyIndex + 1, cmdHistory.length);
+    termInput.value = cmdHistory[historyIndex] || "";
     e.preventDefault();
   } else if (e.key === "Tab") {
     e.preventDefault();
@@ -422,4 +468,46 @@ termBody.addEventListener("click", () => termInput.focus());   // clic n'importe
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && term.classList.contains("is-open")) closeTerminal();
 });
+
+// ---------- 14. UPTIME (depuis le début de mes études en informatique) ----------
+const UPTIME_START = new Date(2024, 8, 1);   // 1er septembre 2024 (les mois commencent à 0 : 8 = septembre)
+const uptimeEl = document.getElementById("uptime");
+
+function uptimeText() {
+  const now = new Date();
+  let y = now.getFullYear() - UPTIME_START.getFullYear();
+  let m = now.getMonth() - UPTIME_START.getMonth();
+  let d = now.getDate() - UPTIME_START.getDate();
+  if (d < 0) {                       // on "emprunte" les jours du mois précédent
+    m--;
+    d += new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+  }
+  if (m < 0) {                       // on "emprunte" 12 mois à l'année
+    y--;
+    m += 12;
+  }
+  return `${y} an${y > 1 ? "s" : ""} ${m} mois ${d} j`;
+}
+function updateUptime() { uptimeEl.textContent = "uptime " + uptimeText(); }
+updateUptime();
+setInterval(updateUptime, 60000);
+
+// Deux nouvelles commandes pour le terminal
+commands.uptime = () => {
+  print(`up ${uptimeText()} — depuis le début de mes études en informatique (septembre 2024)`, "t-ok");
+};
+
+commands.nmap = async () => {
+  print("Starting Nmap 7.94 ( https://nmap.org )");
+  print("Nmap scan report for 10.0.0.0/24", "t-muted");
+  const hosts = [{ ip: "10.0.0.1", name: "core-router" }, ...nodes.map((n) => ({ ip: n.dataset.ip, name: n.dataset.target }))];
+  for (const h of hosts) {
+    await wait(180);
+    const lat = (0.002 + Math.random() * 0.02).toFixed(3);
+    print(`${h.ip.padEnd(12, " ")} ${h.name.padEnd(14, " ")}<span class="t-ok">up</span>  (${lat}s latency)`);
+  }
+  print(`Nmap done: 256 IP addresses (${hosts.length} hosts up) scanned in 1.42 seconds`, "t-ok");
+};
+
+// ---------- 15. C'EST PARTI ----------
 boot();
