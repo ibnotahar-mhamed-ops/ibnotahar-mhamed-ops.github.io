@@ -161,6 +161,58 @@
         <p class="meta">Stage de fin d'études · CHU Mohammed VI — Oujda · 2026</p>
         <p>Conception et mise en place d'une solution de sauvegarde dans un environnement serveur Linux virtualisé : automatisation des sauvegardes, supervision des services, mécanismes de sécurité et de restauration des données.</p>
         <ul class="tags"><li>Linux</li><li>Virtualisation</li><li>Automatisation</li><li>Supervision</li></ul>
+                <!-- Architecture : sauvegarde CHU -->
+        <button class="arch-toggle" aria-expanded="false">▸ voir l'architecture</button>
+        <div class="arch" hidden>
+          <svg viewBox="0 0 560 250" role="img" aria-label="Architecture de la solution de sauvegarde et de supervision du CHU">
+            <defs>
+              <marker id="arr-chu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="a-head"/></marker>
+              <marker id="arr-chu-alt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="a-head--alt"/></marker>
+            </defs>
+
+            <!-- Zone virtualisée -->
+            <rect class="a-zone" x="178" y="14" width="372" height="226" rx="10"/>
+            <text class="a-zone-label" x="190" y="32">VirtualBox · Ubuntu Server 22.04</text>
+
+            <!-- Administrateur -->
+            <rect class="a-box" x="12" y="100" width="118" height="56" rx="8"/>
+            <text class="a-title" x="71" y="124" text-anchor="middle">Administrateur</text>
+            <text class="a-sub" x="71" y="142" text-anchor="middle">navigateur web</text>
+
+            <!-- Serveur CHU -->
+            <rect class="a-box a-box--key" x="196" y="44" width="180" height="182" rx="8"/>
+            <text class="a-title" x="286" y="66" text-anchor="middle">Serveur-CHU</text>
+            <text class="a-ip" x="286" y="82" text-anchor="middle">192.168.1.100</text>
+            <rect class="a-chip" x="210" y="94" width="152" height="26" rx="5"/>
+            <text class="a-sub a-sub--strong" x="286" y="111" text-anchor="middle">Apache + PHP · HTTPS</text>
+            <rect class="a-chip" x="210" y="126" width="152" height="26" rx="5"/>
+            <text class="a-sub a-sub--strong" x="286" y="143" text-anchor="middle">MySQL</text>
+            <rect class="a-chip" x="210" y="158" width="152" height="26" rx="5"/>
+            <text class="a-sub a-sub--strong" x="286" y="175" text-anchor="middle">② Scripts Bash + CRON</text>
+            <rect class="a-chip" x="210" y="190" width="152" height="26" rx="5"/>
+            <text class="a-sub a-sub--strong" x="286" y="207" text-anchor="middle">④ Supervision temps réel</text>
+
+            <!-- Serveur Backup -->
+            <rect class="a-box" x="428" y="88" width="112" height="84" rx="8"/>
+            <text class="a-title" x="484" y="110" text-anchor="middle">Serveur-Backup</text>
+            <text class="a-ip" x="484" y="126" text-anchor="middle">192.168.2.100</text>
+            <text class="a-sub" x="484" y="144" text-anchor="middle">/backups</text>
+            <text class="a-sub" x="484" y="160" text-anchor="middle">archives .tar.gz</text>
+
+            <!-- Flux -->
+            <line class="a-flow" x1="130" y1="128" x2="194" y2="128" marker-end="url(#arr-chu)"/>
+            <text class="a-label" x="162" y="118" text-anchor="middle">① HTTPS</text>
+            <line class="a-flow a-flow--alt" x1="376" y1="130" x2="426" y2="130" marker-end="url(#arr-chu-alt)"/>
+            <text class="a-label" x="401" y="120" text-anchor="middle">③ SCP</text>
+            <text class="a-label" x="401" y="146" text-anchor="middle">SSH clé</text>
+          </svg>
+          <ol class="arch-steps">
+            <li>L'administrateur se connecte au tableau de bord en <b>HTTPS</b> (certificat SSL).</li>
+            <li><b>CRON</b> lance le script Bash : export de la base MySQL, puis compression en <b>.tar.gz</b>.</li>
+            <li>L'archive part vers le Serveur-Backup par <b>SCP</b>, avec une authentification <b>SSH par clé</b> (réseau interne backup-net).</li>
+            <li>Le tableau de bord affiche en temps réel le CPU, la RAM, le disque, les services et l'historique des sauvegardes.</li>
+          </ol>
+        </div>
       </article>
 
       <article class="server">
@@ -173,6 +225,76 @@
         <p class="meta">Projet de fin d'études · EST Oujda · 2026</p>
         <p>Mise en place d'un serveur proxy Squid et d'un système d'authentification centralisée CAS pour contrôler et sécuriser les accès Web.</p>
         <ul class="tags"><li>Squid</li><li>CAS</li><li>Proxy</li><li>Authentification</li></ul>
+                <!-- Architecture : Squid + CAS + LDAP -->
+        <button class="arch-toggle" aria-expanded="false">▸ voir l'architecture</button>
+        <div class="arch" hidden>
+          <svg viewBox="0 0 560 300" role="img" aria-label="Architecture de la sécurisation des accès Web avec Squid, CAS et LDAP">
+            <defs>
+              <marker id="arr-pfe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="a-head"/></marker>
+              <marker id="arr-pfe-alt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="a-head--alt"/></marker>
+            </defs>
+
+            <!-- Réseau interne -->
+            <rect class="a-zone" x="8" y="14" width="410" height="276" rx="10"/>
+            <text class="a-zone-label" x="20" y="32">Réseau interne PFE-NET · 192.168.100.0/24</text>
+
+            <!-- OpenLDAP -->
+            <rect class="a-box" x="24" y="48" width="140" height="62" rx="8"/>
+            <text class="a-title" x="94" y="72" text-anchor="middle">OpenLDAP</text>
+            <text class="a-sub" x="94" y="89" text-anchor="middle">dc=pfe,dc=com</text>
+            <text class="a-sub" x="94" y="103" text-anchor="middle">mots de passe SSHA</text>
+
+            <!-- CAS -->
+            <rect class="a-box" x="250" y="48" width="152" height="62" rx="8"/>
+            <text class="a-title" x="326" y="72" text-anchor="middle">Serveur CAS (SSO)</text>
+            <text class="a-sub" x="326" y="89" text-anchor="middle">Tomcat · HTTPS :8443</text>
+            <text class="a-ip" x="326" y="103" text-anchor="middle">192.168.100.20</text>
+
+            <!-- Client -->
+            <rect class="a-box" x="24" y="206" width="140" height="62" rx="8"/>
+            <text class="a-title" x="94" y="230" text-anchor="middle">Poste client</text>
+            <text class="a-sub" x="94" y="247" text-anchor="middle">navigateur</text>
+            <text class="a-ip" x="94" y="261" text-anchor="middle">192.168.100.30</text>
+
+            <!-- Squid -->
+            <rect class="a-box a-box--key" x="250" y="206" width="152" height="62" rx="8"/>
+            <text class="a-title" x="326" y="230" text-anchor="middle">Proxy Squid</text>
+            <text class="a-sub" x="326" y="247" text-anchor="middle">ACL · deny all · :3128</text>
+            <text class="a-ip" x="326" y="261" text-anchor="middle">192.168.100.10</text>
+
+            <!-- Internet + liste noire -->
+            <rect class="a-box" x="438" y="214" width="110" height="46" rx="8"/>
+            <text class="a-title" x="493" y="234" text-anchor="middle">Internet</text>
+            <text class="a-sub" x="493" y="250" text-anchor="middle">sites autorisés</text>
+            <rect class="a-box a-box--deny" x="438" y="128" width="110" height="46" rx="8"/>
+            <text class="a-title" x="493" y="148" text-anchor="middle">Liste noire</text>
+            <text class="a-sub" x="493" y="164" text-anchor="middle">→ erreur 403</text>
+
+            <!-- Flux -->
+            <line class="a-flow" x1="164" y1="226" x2="248" y2="226" marker-end="url(#arr-pfe)"/>
+            <text class="a-label" x="206" y="219" text-anchor="middle">① requête</text>
+            <line class="a-flow a-flow--alt" x1="248" y1="250" x2="166" y2="250" marker-end="url(#arr-pfe-alt)"/>
+            <text class="a-label" x="206" y="265" text-anchor="middle">② 302 → CAS</text>
+            <path class="a-flow" d="M140 206 C 160 160, 220 130, 262 112" marker-end="url(#arr-pfe)"/>
+            <text class="a-label" x="166" y="160">③ login HTTPS</text>
+            <line class="a-flow" x1="248" y1="79" x2="166" y2="79" marker-end="url(#arr-pfe)"/>
+            <text class="a-label" x="206" y="72" text-anchor="middle">④ vérifie</text>
+            <line class="a-flow" x1="340" y1="204" x2="340" y2="112" marker-end="url(#arr-pfe)"/>
+            <text class="a-label" x="347" y="150">⑤ valide</text>
+            <text class="a-label" x="347" y="163">le ticket</text>
+            <line class="a-flow" x1="402" y1="237" x2="436" y2="237" marker-end="url(#arr-pfe)"/>
+            <path class="a-flow a-flow--alt" d="M402 214 C 420 190, 425 170, 436 158" marker-end="url(#arr-pfe-alt)"/>
+            <text class="a-label" x="420" y="282" text-anchor="middle">⑥ accès journalisé</text>
+          </svg>
+          <ol class="arch-steps">
+            <li>Le poste client envoie sa requête Web au <b>proxy Squid</b> (port 3128).</li>
+            <li>Sans ticket valide, Squid le <b>redirige</b> vers la page de connexion CAS.</li>
+            <li>L'utilisateur s'authentifie en <b>HTTPS</b> sur le serveur CAS (port 8443).</li>
+            <li>CAS vérifie l'identité dans l'annuaire <b>OpenLDAP</b> (mots de passe hachés en SSHA).</li>
+            <li>Le navigateur revient avec un <b>ticket ST</b>, validé par le helper Python de Squid.</li>
+            <li>L'accès est autorisé et <b>journalisé</b> avec le nom de l'utilisateur ; les domaines de la liste noire reçoivent une <b>erreur 403</b>.</li>
+          </ol>
+        </div>
       </article>
 
       <article class="server">
@@ -185,6 +307,64 @@
         <p class="meta">Stage professionnel · Nadigit · 2025</p>
         <p>Développement d'un système de pointage des employés basé sur la technologie RFID.</p>
         <ul class="tags"><li>RFID</li><li>Pointage</li></ul>
+                <!-- Architecture : pointage RFID -->
+        <button class="arch-toggle" aria-expanded="false">▸ voir l'architecture</button>
+        <div class="arch" hidden>
+          <svg viewBox="0 0 560 230" role="img" aria-label="Architecture du système de pointage RFID">
+            <defs>
+              <marker id="arr-rfid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="a-head"/></marker>
+              <marker id="arr-rfid-alt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="a-head--alt"/></marker>
+            </defs>
+
+            <!-- Côté matériel -->
+            <rect class="a-box" x="10" y="60" width="92" height="52" rx="8"/>
+            <text class="a-title" x="56" y="82" text-anchor="middle">Carte RFID</text>
+            <text class="a-sub" x="56" y="99" text-anchor="middle">employé</text>
+
+            <rect class="a-box" x="132" y="60" width="104" height="52" rx="8"/>
+            <text class="a-title" x="184" y="82" text-anchor="middle">Lecteur NFC</text>
+            <text class="a-sub" x="184" y="99" text-anchor="middle">USB · port COM</text>
+
+            <rect class="a-box" x="266" y="60" width="104" height="52" rx="8"/>
+            <text class="a-title" x="318" y="82" text-anchor="middle">Script Python</text>
+            <text class="a-sub" x="318" y="99" text-anchor="middle">pySerial</text>
+
+            <!-- Serveur -->
+            <rect class="a-box a-box--key" x="400" y="20" width="150" height="196" rx="8"/>
+            <text class="a-title" x="475" y="42" text-anchor="middle">Serveur XAMPP</text>
+            <rect class="a-chip" x="412" y="56" width="126" height="40" rx="5"/>
+            <text class="a-sub a-sub--strong" x="475" y="73" text-anchor="middle">API PHP</text>
+            <text class="a-sub" x="475" y="88" text-anchor="middle">Apache</text>
+            <rect class="a-chip" x="412" y="104" width="126" height="54" rx="5"/>
+            <text class="a-sub a-sub--strong" x="475" y="121" text-anchor="middle">MySQL · pointage_db</text>
+            <text class="a-sub" x="475" y="136" text-anchor="middle">employes · pointage</text>
+            <text class="a-sub" x="475" y="150" text-anchor="middle">day_off · historique</text>
+            <rect class="a-chip" x="412" y="166" width="126" height="40" rx="5"/>
+            <text class="a-sub a-sub--strong" x="475" y="183" text-anchor="middle">Tableau de bord</text>
+            <text class="a-sub" x="475" y="198" text-anchor="middle">heures sem. / mois</text>
+
+            <!-- Directeur -->
+            <rect class="a-box" x="266" y="160" width="104" height="52" rx="8"/>
+            <text class="a-title" x="318" y="182" text-anchor="middle">Directeur</text>
+            <text class="a-sub" x="318" y="199" text-anchor="middle">navigateur</text>
+
+            <!-- Flux -->
+            <line class="a-flow" x1="102" y1="86" x2="130" y2="86" marker-end="url(#arr-rfid)"/>
+            <text class="a-label" x="116" y="52" text-anchor="middle">① badge</text>
+            <line class="a-flow" x1="236" y1="86" x2="264" y2="86" marker-end="url(#arr-rfid)"/>
+            <text class="a-label" x="250" y="52" text-anchor="middle">② code</text>
+            <line class="a-flow" x1="370" y1="80" x2="398" y2="80" marker-end="url(#arr-rfid)"/>
+            <text class="a-label" x="396" y="52" text-anchor="end">③ HTTP</text>
+            <line class="a-flow a-flow--alt" x1="370" y1="186" x2="398" y2="186" marker-end="url(#arr-rfid-alt)"/>
+            <text class="a-label" x="318" y="150" text-anchor="middle">④ consulte (login)</text>
+          </svg>
+          <ol class="arch-steps">
+            <li>L'employé passe sa <b>carte RFID</b> sur le lecteur NFC.</li>
+            <li>Le <b>script Python</b> lit le code sur le port série (pySerial).</li>
+            <li>Il l'envoie à l'<b>API PHP</b>, qui enregistre une entrée ou une sortie dans <b>MySQL</b> et affiche « Bonjour » ou « Au revoir ».</li>
+            <li>Le directeur se connecte (mot de passe haché) et consulte les pointages et le total d'heures par semaine et par mois.</li>
+          </ol>
+        </div>
       </article>
     </div>
   </section>

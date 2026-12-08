@@ -467,3 +467,74 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+/* ---------- 13. SCHÉMAS D'ARCHITECTURE ---------- */
+.arch-toggle {
+  margin-top: 14px;
+  padding: 7px 12px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--accent);
+  background: rgba(46, 242, 160, 0.06);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.arch-toggle:hover,
+.arch-toggle[aria-expanded="true"] { border-color: var(--accent); background: rgba(46, 242, 160, 0.1); }
+
+.arch {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.25);
+  overflow-x: auto;               /* défilement horizontal sur petit écran */
+  animation: arch-in 0.4s ease;
+}
+.arch svg {
+  display: block;
+  width: 100%;
+  min-width: 520px;               /* reste lisible sur téléphone */
+  height: auto;
+  font-family: var(--mono);
+}
+
+/* Éléments du schéma */
+.a-zone        { fill: none; stroke: #2a3b4d; stroke-dasharray: 5 5; }
+.a-zone-label  { fill: var(--muted); font-size: 10px; letter-spacing: 0.5px; }
+.a-box         { fill: #0d1620; stroke: var(--line-strong); stroke-width: 1.2; }
+.a-box--key    { stroke: var(--accent); filter: drop-shadow(0 0 6px rgba(46, 242, 160, 0.25)); }
+.a-box--deny   { stroke: #ff6b6b; stroke-dasharray: 4 3; }
+.a-chip        { fill: rgba(46, 242, 160, 0.05); stroke: var(--line); }
+.a-title       { fill: var(--text); font-size: 12px; font-weight: 600; font-family: var(--sans); }
+.a-sub         { fill: var(--muted); font-size: 9.5px; }
+.a-sub--strong { fill: var(--text); }
+.a-ip          { fill: var(--packet); font-size: 9.5px; }
+.a-label       { fill: #9fb0c0; font-size: 9.5px; }
+.a-head        { fill: var(--accent); }
+.a-head--alt   { fill: var(--packet); }
+
+/* Les flux "circulent" grâce au pointillé animé */
+.a-flow {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 5;
+  animation: flow 0.9s linear infinite;
+}
+.a-flow--alt { stroke: var(--packet); }
+
+/* Légende numérotée sous le schéma */
+.arch-steps {
+  margin: 12px 0 0;
+  padding-left: 22px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #b6c4d1;
+}
+.arch-steps li::marker { color: var(--accent); font-family: var(--mono); }
+.arch-steps b { color: var(--text); font-weight: 600; }
+
+@keyframes flow    { to { stroke-dashoffset: -11; } }
+@keyframes arch-in { from { opacity: 0; transform: translateY(-6px); } }

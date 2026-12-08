@@ -189,4 +189,14 @@ setInterval(updatePing, 2000);
 window.addEventListener("resize", drawLinks);
 
 // ---------- 11. C'EST PARTI ----------
+// ---------- 12. SCHÉMAS D'ARCHITECTURE (afficher / masquer) ----------
+document.querySelectorAll(".arch-toggle").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const arch = btn.nextElementSibling;   // le <div class="arch"> juste après le bouton
+    const willOpen = arch.hidden;
+    arch.hidden = !willOpen;
+    btn.setAttribute("aria-expanded", willOpen);
+    btn.textContent = willOpen ? "▾ masquer l'architecture" : "▸ voir l'architecture";
+  });
+});
 boot();
