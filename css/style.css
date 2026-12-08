@@ -661,6 +661,95 @@ body {
 @media (max-width: 700px) {
   .status-uptime,
   .status-clock { display: none; }    /* barre d'état trop étroite sur téléphone */
-  .status-text { margin-right: auto; white-space: nowrap; }
+  .status-text { display: none; }      /* on garde la LED, les boutons et la langue */
+  .status-cv { margin-left: auto; }
   .status-cv, .status-term { white-space: nowrap; }
+}
+
+/* ---------- 16. BONUS : RACCOURCIS, « EN COURS », LANGUE ---------- */
+/* Numéro du raccourci clavier en haut à droite de chaque nœud (seulement avec une souris) */
+@media (hover: hover) {
+  .node[data-key]::after {
+    content: attr(data-key);
+    position: absolute;
+    top: 6px; right: 8px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    opacity: 0.6;
+  }
+}
+
+.status-lang {
+  color: var(--muted);
+  text-decoration: none;
+  border: 1px solid var(--line-strong);
+  padding: 3px 7px;
+  border-radius: 4px;
+  transition: color 0.2s, border-color 0.2s;
+}
+.status-lang:hover { color: var(--accent); border-color: var(--accent); }
+
+/* « En cours » : paquets en transit */
+.transit {
+  margin-bottom: 26px;
+  padding: 16px 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: rgba(255, 181, 71, 0.03);
+}
+.transit-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px !important;
+  margin-bottom: 12px !important;
+}
+.transit-title .led { background: var(--packet); box-shadow: 0 0 6px var(--packet); }
+.transit-list { list-style: none; margin: 0; padding: 0; }
+.transit-list li {
+  display: grid;
+  grid-template-columns: 58px 1fr 70px;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px dashed var(--line);
+  font-size: 13.5px;
+}
+.transit-list li:last-child { border-bottom: none; }
+.pkt { font-family: var(--mono); font-size: 11px; color: var(--packet); }
+
+/* Petite barre où un paquet fait des allers-retours */
+.transit-bar {
+  position: relative;
+  height: 4px;
+  background: var(--line);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.transit-bar::after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 14px;
+  border-radius: 2px;
+  background: var(--packet);
+  box-shadow: 0 0 6px var(--packet);
+  animation: transit 2.4s ease-in-out infinite;
+}
+.transit-list li:nth-child(2) .transit-bar::after { animation-delay: -0.4s; }
+.transit-list li:nth-child(3) .transit-bar::after { animation-delay: -0.8s; }
+.transit-list li:nth-child(4) .transit-bar::after { animation-delay: -1.2s; }
+.transit-list li:nth-child(5) .transit-bar::after { animation-delay: -1.6s; }
+.transit-list li:nth-child(6) .transit-bar::after { animation-delay: -2s; }
+@keyframes transit {
+  0%, 100% { left: 0; }
+  50%      { left: calc(100% - 14px); }
+}
+
+.timeline-title { color: var(--muted); font-family: var(--mono); font-size: 12px !important; text-transform: uppercase; letter-spacing: 1px; }
+
+@media (max-width: 700px) {
+  .transit-list li { grid-template-columns: 52px 1fr; }
+  .transit-bar { grid-column: 1 / -1; }
 }

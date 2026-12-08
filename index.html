@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Portfolio de M'hamed IBNO TAHAR — élève ingénieur en Génie Informatique : réseaux, virtualisation et développement web.">
   <title>M'hamed IBNO TAHAR — Portfolio</title>
+  <link rel="alternate" hreflang="en" href="https://ibnotahar-mhamed-ops.github.io/en/">
 
   <!-- Polices : une "terminal" pour les détails techniques, une moderne pour les titres -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,7 +24,8 @@
     <span class="status-uptime" id="uptime" title="Depuis le début de mes études en informatique (septembre 2024)">uptime --</span>
     <span class="status-clock" id="clock">--:--:--</span>
     <a class="status-cv" href="assets/cv.pdf" download>⬇ cv.pdf</a>
-    <button class="status-term" id="term-toggle" aria-controls="terminal" aria-expanded="false">&gt;_ terminal</button>
+    <button class="status-term" id="term-toggle" aria-controls="terminal" aria-expanded="false" title="Raccourci : T">&gt;_ terminal</button>
+    <a class="status-lang" href="en/" hreflang="en" lang="en" title="English version">EN</a>
   </header>
 
   <!-- ===== LA TOPOLOGIE RÉSEAU (page d'accueil) ===== -->
@@ -380,6 +382,21 @@
     </header>
     <div class="panel-body">
       <h2>Parcours</h2>
+
+      <!-- En cours : les modules de l'année, présentés comme des paquets en transit -->
+      <div class="transit">
+        <h3 class="transit-title"><span class="led"></span><span>En transit · 1<sup>re</sup> année ENIAD (2026 – 2027)</span></h3>
+        <ul class="transit-list">
+          <li><span class="pkt">PKT-01</span><span class="transit-name">Systèmes d'exploitation &amp; programmation système</span><span class="transit-bar"></span></li>
+          <li><span class="pkt">PKT-02</span><span class="transit-name">Programmation orientée objet en Java</span><span class="transit-bar"></span></li>
+          <li><span class="pkt">PKT-03</span><span class="transit-name">Programmation orientée objet en Python</span><span class="transit-bar"></span></li>
+          <li><span class="pkt">PKT-04</span><span class="transit-name">Bases de données : Merise, SQL, Oracle</span><span class="transit-bar"></span></li>
+          <li><span class="pkt">PKT-05</span><span class="transit-name">Développement web : HTML, CSS, JavaScript</span><span class="transit-bar"></span></li>
+          <li><span class="pkt">PKT-06</span><span class="transit-name">Statistique avec Python (pandas)</span><span class="transit-bar"></span></li>
+        </ul>
+      </div>
+
+      <h3 class="timeline-title">Historique</h3>
       <ol class="timeline">
         <li><span class="date">2026 — …</span><strong>Cycle ingénieur — Génie Informatique</strong><em>ENIAD Berkane</em></li>
         <li><span class="date">2026</span><strong>Stage de fin d'études</strong><em>CHU Mohammed VI — Oujda</em></li>
@@ -402,12 +419,13 @@
       <ul class="contact-list">
         <li><span>Email</span><a href="mailto:medito1392006@gmail.com">medito1392006@gmail.com</a></li>
         <li><span>GitHub</span><a href="https://github.com/ibnotahar-mhamed-ops" target="_blank" rel="noopener">ibnotahar-mhamed-ops</a></li>
-        <li><span>LinkedIn</span><a href="linkedin.com/in/m-hamed-ibno-tahar-381389352" target="_blank" rel="noopener">M'hamed Ibno Tahar</a></li>
+        <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/m-hamed-ibno-tahar-381389352" target="_blank" rel="noopener">M'hamed Ibno Tahar</a></li>
         <li><span>Localisation</span>Nador, Maroc</li>
       </ul>
     </div>
   </section>
-    <!-- ===== PANNEAU : CV ===== -->
+
+  <!-- ===== PANNEAU : CV ===== -->
   <section class="panel" id="cv" aria-label="CV">
     <header class="panel-head">
       <span class="http-ok">200 OK</span>
@@ -424,7 +442,8 @@
       <iframe class="cv-frame" src="assets/cv.pdf#view=FitH" title="Aperçu du CV" loading="lazy"></iframe>
     </div>
   </section>
-    <!-- ===== TERMINAL INTERACTIF ===== -->
+
+  <!-- ===== TERMINAL INTERACTIF ===== -->
   <div class="terminal" id="terminal" role="dialog" aria-label="Terminal interactif">
     <div class="term-head">
       <span class="term-dots"><i></i><i></i><i></i></span>

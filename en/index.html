@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Portfolio of M'hamed IBNO TAHAR — computer engineering student: networks, virtualization and web development.">
+  <title>M'hamed IBNO TAHAR — Portfolio</title>
+  <link rel="alternate" hreflang="fr" href="https://ibnotahar-mhamed-ops.github.io/">
+
+  <!-- Polices : une "terminal" pour les détails techniques, une moderne pour les titres -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <!-- ===== BARRE D'ÉTAT (comme un moniteur réseau) ===== -->
+  <header class="statusbar">
+    <span class="status-led"></span>
+    <span class="status-text">NET-MHAMED · ONLINE</span>
+    <span class="status-ping" id="ping">ping -- ms</span>
+    <span class="status-uptime" id="uptime" title="Since I started studying computer science (September 2024)">uptime --</span>
+    <span class="status-clock" id="clock">--:--:--</span>
+    <a class="status-cv" href="../assets/cv.pdf" download>⬇ cv.pdf</a>
+    <button class="status-term" id="term-toggle" aria-controls="terminal" aria-expanded="false" title="Shortcut: T">&gt;_ terminal</button>
+    <a class="status-lang" href="../" hreflang="fr" lang="fr" title="Version française">FR</a>
+  </header>
+
+  <!-- ===== LA TOPOLOGIE RÉSEAU (page d'accueil) ===== -->
+  <main class="topology" id="topology">
+    <!-- Les câbles seront dessinés ici par JavaScript -->
+    <svg class="links" id="links" aria-hidden="true"></svg>
+
+    <!-- Le nœud central : toi -->
+    <div class="node node--core" id="core">
+      <span class="node-label">M'hamed IBNO TAHAR</span>
+      <span class="node-sub">core-router · 10.0.0.1</span>
+    </div>
+
+    <!-- Les nœuds cliquables : data-target = la section à ouvrir -->
+    <button class="node" data-target="profil" data-ip="10.0.0.2">
+      <span class="node-label">Profile</span>
+      <span class="node-sub">/profile</span>
+    </button>
+    <button class="node" data-target="competences" data-ip="10.0.0.3">
+      <span class="node-label">Skills</span>
+      <span class="node-sub">/skills</span>
+    </button>
+    <button class="node" data-target="projets" data-ip="10.0.0.4">
+      <span class="node-label">Projects</span>
+      <span class="node-sub">/projects</span>
+    </button>
+    <button class="node" data-target="parcours" data-ip="10.0.0.5">
+      <span class="node-label">Journey</span>
+      <span class="node-sub">/journey</span>
+    </button>
+    <button class="node" data-target="contact" data-ip="10.0.0.6">
+      <span class="node-label">Contact</span>
+      <span class="node-sub">/contact</span>
+    </button>
+    <button class="node" data-target="cv" data-ip="10.0.0.7">
+      <span class="node-label">Resume</span>
+      <span class="node-sub">/cv.pdf</span>
+    </button>
+
+    <!-- La console en bas de l'écran -->
+    <p class="console" id="console">&gt; Click a node to query it<span class="cursor">_</span></p>
+  </main>
+
+  <!-- Fond sombre derrière les panneaux -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- ===== PANNEAU : PROFIL ===== -->
+  <section class="panel" id="profil" aria-label="Profile">
+    <header class="panel-head">
+      <span class="http-ok">200 OK</span>
+      <span class="panel-path">GET /profile</span>
+      <button class="panel-close" aria-label="Close">✕</button>
+    </header>
+    <div class="panel-body">
+      <h2>Profile</h2>
+      <p class="lead">Passionate about networks, virtualization and web development.</p>
+      <p>First-year computer engineering student at ENIAD Berkane, after a two-year technical degree (DUT) in Network Management &amp; Security at EST Oujda.</p>
+      <ul class="facts">
+        <li><span>Location</span> Nador, Morocco</li>
+        <li><span>Education</span> Engineering degree — ENIAD Berkane</li>
+        <li><span>Fields</span> Networks · Virtualization · Web</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== PANNEAU : COMPÉTENCES ===== -->
+  <section class="panel" id="competences" aria-label="Skills">
+    <header class="panel-head">
+      <span class="http-ok">200 OK</span>
+      <span class="panel-path">GET /skills</span>
+      <button class="panel-close" aria-label="Close">✕</button>
+    </header>
+    <div class="panel-body">
+      <h2>Skills</h2>
+
+      <div class="skill-group">
+        <h3>Networks &amp; Security</h3>
+        <ul class="tags">
+          <li>Proxy Squid</li><li>CAS authentication</li>
+          <li>Backup &amp; recovery</li><li>Service monitoring</li>
+        </ul>
+      </div>
+      <div class="skill-group">
+        <h3>Systems &amp; Virtualization</h3>
+        <ul class="tags">
+          <li>Linux (Ubuntu)</li><li>Windows</li><li>VirtualBox</li><li>Virtualized servers</li>
+        </ul>
+      </div>
+      <div class="skill-group">
+        <h3>Development</h3>
+        <ul class="tags">
+          <li>HTML</li><li>CSS</li><li>JavaScript</li><li>Java (OOP)</li><li>Python (OOP)</li><li>PHP</li>
+        </ul>
+      </div>
+      <div class="skill-group">
+        <h3>Databases</h3>
+        <ul class="tags">
+          <li>SQL</li><li>Oracle</li><li>Merise (MCD / MLD)</li>
+        </ul>
+      </div>
+      <div class="skill-group">
+        <h3>Tools</h3>
+        <ul class="tags">
+          <li>Git</li><li>GitHub</li><li>VS Code</li>
+        </ul>
+      </div>
+
+      <div class="skill-group">
+        <h3>Languages</h3>
+        <ul class="langs">
+          <li><span>Arabic</span><span class="bar" style="--level:100%"></span><span class="val">native</span></li>
+          <li><span>French</span><span class="bar" style="--level:80%"></span><span class="val">80%</span></li>
+          <li><span>Spanish</span><span class="bar" style="--level:30%"></span><span class="val">30%</span></li>
+          <li><span>English</span><span class="bar bar--none"></span><span class="val">technical</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PANNEAU : PROJETS (présentés comme des serveurs) ===== -->
+  <section class="panel" id="projets" aria-label="Projects">
+    <header class="panel-head">
+      <span class="http-ok">200 OK</span>
+      <span class="panel-path">GET /projects</span>
+      <button class="panel-close" aria-label="Close">✕</button>
+    </header>
+    <div class="panel-body">
+      <h2>Projects</h2>
+
+      <article class="server">
+        <div class="server-head">
+          <span class="led"></span>
+          <span class="server-name">srv-backup-chu</span>
+          <span class="server-status">deployed</span>
+        </div>
+        <h3>Data backup solution</h3>
+        <p class="meta">Final internship · CHU Mohammed VI University Hospital — Oujda · 2026</p>
+        <p>Design and deployment of a backup solution in a virtualized Linux server environment: automated backups, service monitoring, security and data recovery mechanisms.</p>
+        <ul class="tags"><li>Linux</li><li>Virtualization</li><li>Automation</li><li>Monitoring</li></ul>
+                <!-- Architecture : sauvegarde CHU -->
+        <button class="arch-toggle" aria-expanded="false">▸ show architecture</button>
+        <div class="arch" hidden>
+          <svg viewBox="0 0 560 250" role="img" aria-label="Architecture of the CHU backup and monitoring solution">
+            <defs>
+              <marker id="arr-chu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="a-head"/></marker>
+              <marker id="arr-chu-alt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="a-head--alt"/></marker>
+            </defs>
+
+            <!-- Zone virtualisée -->
+            <rect class="a-zone" x="178" y="14" width="372" height="226" rx="10"/>
+            <text class="a-zone-label" x="190" y="32">VirtualBox · Ubuntu Server 22.04</text>
+
+            <!-- Administrateur -->
+            <rect class="a-box" x="12" y="100" width="118" height="56" rx="8"/>
+            <text class="a-title" x="71" y="124" text-anchor="middle">Administrator</text>
+            <text class="a-sub" x="71" y="142" text-anchor="middle">web browser</text>
+
+            <!-- Serveur CHU -->
+            <rect class="a-box a-box--key" x="196" y="44" width="180" height="182" rx="8"/>
+            <text class="a-title" x="286" y="66" text-anchor="middle">Serveur-CHU</text>
+            <text class="a-ip" x="286" y="82" text-anchor="middle">192.168.1.100</text>
+            <rect class="a-chip" x="210" y="94" width="152" height="26" rx="5"/>
+            <text class="a-sub a-sub--strong" x="286" y="111" text-anchor="middle">Apache + PHP · HTTPS</text>
+            <rect class="a-chip" x="210" y="126" width="152" height="26" rx="5"/>
+            <text class="a-sub a-sub--strong" x="286" y="143" text-anchor="middle">MySQL</text>
+            <rect class="a-chip" x="210" y="158" width="152" height="26" rx="5"/>
+            <text class="a-sub a-sub--strong" x="286" y="175" text-anchor="middle">② Bash scripts + CRON</text>
+            <rect class="a-chip" x="210" y="190" width="152" height="26" rx="5"/>
+            <text class="a-sub a-sub--strong" x="286" y="207" text-anchor="middle">④ Real-time monitoring</text>
+
+            <!-- Serveur Backup -->
+            <rect class="a-box" x="428" y="88" width="112" height="84" rx="8"/>
+            <text class="a-title" x="484" y="110" text-anchor="middle">Serveur-Backup</text>
+            <text class="a-ip" x="484" y="126" text-anchor="middle">192.168.2.100</text>
+            <text class="a-sub" x="484" y="144" text-anchor="middle">/backups</text>
+            <text class="a-sub" x="484" y="160" text-anchor="middle">archives .tar.gz</text>
+
+            <!-- Flux -->
+            <line class="a-flow" x1="130" y1="128" x2="194" y2="128" marker-end="url(#arr-chu)"/>
+            <text class="a-label" x="162" y="118" text-anchor="middle">① HTTPS</text>
+            <line class="a-flow a-flow--alt" x1="376" y1="130" x2="426" y2="130" marker-end="url(#arr-chu-alt)"/>
+            <text class="a-label" x="401" y="120" text-anchor="middle">③ SCP</text>
+            <text class="a-label" x="401" y="146" text-anchor="middle">SSH key</text>
+          </svg>
+          <ol class="arch-steps">
+            <li>The administrator logs in to the dashboard over <b>HTTPS</b> (SSL certificate).</li>
+            <li><b>CRON</b> runs the Bash script: MySQL database export, then <b>.tar.gz</b> compression.</li>
+            <li>The archive is sent to the backup server over <b>SCP</b>, with <b>SSH key</b> authentication (internal backup-net network).</li>
+            <li>The dashboard shows CPU, RAM, disk, services and backup history in real time.</li>
+          </ol>
+        </div>
+      </article>
+
+      <article class="server">
+        <div class="server-head">
+          <span class="led"></span>
+          <span class="server-name">srv-proxy-cas</span>
+          <span class="server-status">deployed</span>
+        </div>
+        <h3>Securing Web access</h3>
+        <p class="meta">Final-year project · EST Oujda · 2026</p>
+        <p>Deployment of a Squid proxy server and a CAS central authentication system to control and secure Web access.</p>
+        <ul class="tags"><li>Squid</li><li>CAS</li><li>Proxy</li><li>Authentication</li></ul>
+                <!-- Architecture : Squid + CAS + LDAP -->
+        <button class="arch-toggle" aria-expanded="false">▸ show architecture</button>
+        <div class="arch" hidden>
+          <svg viewBox="0 0 560 300" role="img" aria-label="Architecture of Web access security with Squid, CAS and LDAP">
+            <defs>
+              <marker id="arr-pfe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="a-head"/></marker>
+              <marker id="arr-pfe-alt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="a-head--alt"/></marker>
+            </defs>
+
+            <!-- Réseau interne -->
+            <rect class="a-zone" x="8" y="14" width="410" height="276" rx="10"/>
+            <text class="a-zone-label" x="20" y="32">Internal network PFE-NET · 192.168.100.0/24</text>
+
+            <!-- OpenLDAP -->
+            <rect class="a-box" x="24" y="48" width="140" height="62" rx="8"/>
+            <text class="a-title" x="94" y="72" text-anchor="middle">OpenLDAP</text>
+            <text class="a-sub" x="94" y="89" text-anchor="middle">dc=pfe,dc=com</text>
+            <text class="a-sub" x="94" y="103" text-anchor="middle">SSHA passwords</text>
+
+            <!-- CAS -->
+            <rect class="a-box" x="250" y="48" width="152" height="62" rx="8"/>
+            <text class="a-title" x="326" y="72" text-anchor="middle">CAS server (SSO)</text>
+            <text class="a-sub" x="326" y="89" text-anchor="middle">Tomcat · HTTPS :8443</text>
+            <text class="a-ip" x="326" y="103" text-anchor="middle">192.168.100.20</text>
+
+            <!-- Client -->
+            <rect class="a-box" x="24" y="206" width="140" height="62" rx="8"/>
+            <text class="a-title" x="94" y="230" text-anchor="middle">Client machine</text>
+            <text class="a-sub" x="94" y="247" text-anchor="middle">browser</text>
+            <text class="a-ip" x="94" y="261" text-anchor="middle">192.168.100.30</text>
+
+            <!-- Squid -->
+            <rect class="a-box a-box--key" x="250" y="206" width="152" height="62" rx="8"/>
+            <text class="a-title" x="326" y="230" text-anchor="middle">Proxy Squid</text>
+            <text class="a-sub" x="326" y="247" text-anchor="middle">ACL · deny all · :3128</text>
+            <text class="a-ip" x="326" y="261" text-anchor="middle">192.168.100.10</text>
+
+            <!-- Internet + liste noire -->
+            <rect class="a-box" x="438" y="214" width="110" height="46" rx="8"/>
+            <text class="a-title" x="493" y="234" text-anchor="middle">Internet</text>
+            <text class="a-sub" x="493" y="250" text-anchor="middle">allowed sites</text>
+            <rect class="a-box a-box--deny" x="438" y="128" width="110" height="46" rx="8"/>
+            <text class="a-title" x="493" y="148" text-anchor="middle">Blacklist</text>
+            <text class="a-sub" x="493" y="164" text-anchor="middle">→ 403 error</text>
+
+            <!-- Flux -->
+            <line class="a-flow" x1="164" y1="226" x2="248" y2="226" marker-end="url(#arr-pfe)"/>
+            <text class="a-label" x="206" y="219" text-anchor="middle">① request</text>
+            <line class="a-flow a-flow--alt" x1="248" y1="250" x2="166" y2="250" marker-end="url(#arr-pfe-alt)"/>
+            <text class="a-label" x="206" y="265" text-anchor="middle">② 302 → CAS</text>
+            <path class="a-flow" d="M140 206 C 160 160, 220 130, 262 112" marker-end="url(#arr-pfe)"/>
+            <text class="a-label" x="166" y="160">③ HTTPS login</text>
+            <line class="a-flow" x1="248" y1="79" x2="166" y2="79" marker-end="url(#arr-pfe)"/>
+            <text class="a-label" x="206" y="72" text-anchor="middle">④ checks</text>
+            <line class="a-flow" x1="340" y1="204" x2="340" y2="112" marker-end="url(#arr-pfe)"/>
+            <text class="a-label" x="347" y="150">⑤ validates</text>
+            <text class="a-label" x="347" y="163">the ticket</text>
+            <line class="a-flow" x1="402" y1="237" x2="436" y2="237" marker-end="url(#arr-pfe)"/>
+            <path class="a-flow a-flow--alt" d="M402 214 C 420 190, 425 170, 436 158" marker-end="url(#arr-pfe-alt)"/>
+            <text class="a-label" x="420" y="282" text-anchor="middle">⑥ logged access</text>
+          </svg>
+          <ol class="arch-steps">
+            <li>The client sends its Web request to the <b>Squid proxy</b> (port 3128).</li>
+            <li>Without a valid ticket, Squid <b>redirects</b> it to the CAS login page.</li>
+            <li>The user signs in over <b>HTTPS</b> on the CAS server (port 8443).</li>
+            <li>CAS checks the identity against the <b>OpenLDAP</b> directory (SSHA-hashed passwords).</li>
+            <li>The browser comes back with a <b>service ticket (ST)</b>, validated by Squid's Python helper.</li>
+            <li>Access is granted and <b>logged</b> with the user's name; blacklisted domains get a <b>403 error</b>.</li>
+          </ol>
+        </div>
+      </article>
+
+      <article class="server">
+        <div class="server-head">
+          <span class="led"></span>
+          <span class="server-name">srv-rfid-nadigit</span>
+          <span class="server-status">deployed</span>
+        </div>
+        <h3>RFID time-tracking system</h3>
+        <p class="meta">Internship · Nadigit · 2025</p>
+        <p>Development of an employee time-tracking system based on RFID technology.</p>
+        <ul class="tags"><li>RFID</li><li>Time tracking</li></ul>
+                <!-- Architecture : pointage RFID -->
+        <button class="arch-toggle" aria-expanded="false">▸ show architecture</button>
+        <div class="arch" hidden>
+          <svg viewBox="0 0 560 230" role="img" aria-label="Architecture of the RFID time-tracking system">
+            <defs>
+              <marker id="arr-rfid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="a-head"/></marker>
+              <marker id="arr-rfid-alt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="a-head--alt"/></marker>
+            </defs>
+
+            <!-- Côté matériel -->
+            <rect class="a-box" x="10" y="60" width="92" height="52" rx="8"/>
+            <text class="a-title" x="56" y="82" text-anchor="middle">RFID card</text>
+            <text class="a-sub" x="56" y="99" text-anchor="middle">employee</text>
+
+            <rect class="a-box" x="132" y="60" width="104" height="52" rx="8"/>
+            <text class="a-title" x="184" y="82" text-anchor="middle">NFC reader</text>
+            <text class="a-sub" x="184" y="99" text-anchor="middle">USB · COM port</text>
+
+            <rect class="a-box" x="266" y="60" width="104" height="52" rx="8"/>
+            <text class="a-title" x="318" y="82" text-anchor="middle">Python script</text>
+            <text class="a-sub" x="318" y="99" text-anchor="middle">pySerial</text>
+
+            <!-- Serveur -->
+            <rect class="a-box a-box--key" x="400" y="20" width="150" height="196" rx="8"/>
+            <text class="a-title" x="475" y="42" text-anchor="middle">XAMPP server</text>
+            <rect class="a-chip" x="412" y="56" width="126" height="40" rx="5"/>
+            <text class="a-sub a-sub--strong" x="475" y="73" text-anchor="middle">API PHP</text>
+            <text class="a-sub" x="475" y="88" text-anchor="middle">Apache</text>
+            <rect class="a-chip" x="412" y="104" width="126" height="54" rx="5"/>
+            <text class="a-sub a-sub--strong" x="475" y="121" text-anchor="middle">MySQL · pointage_db</text>
+            <text class="a-sub" x="475" y="136" text-anchor="middle">employes · pointage</text>
+            <text class="a-sub" x="475" y="150" text-anchor="middle">day_off · historique</text>
+            <rect class="a-chip" x="412" y="166" width="126" height="40" rx="5"/>
+            <text class="a-sub a-sub--strong" x="475" y="183" text-anchor="middle">Dashboard</text>
+            <text class="a-sub" x="475" y="198" text-anchor="middle">hours / week / month</text>
+
+            <!-- Directeur -->
+            <rect class="a-box" x="266" y="160" width="104" height="52" rx="8"/>
+            <text class="a-title" x="318" y="182" text-anchor="middle">Manager</text>
+            <text class="a-sub" x="318" y="199" text-anchor="middle">browser</text>
+
+            <!-- Flux -->
+            <line class="a-flow" x1="102" y1="86" x2="130" y2="86" marker-end="url(#arr-rfid)"/>
+            <text class="a-label" x="116" y="52" text-anchor="middle">① tap</text>
+            <line class="a-flow" x1="236" y1="86" x2="264" y2="86" marker-end="url(#arr-rfid)"/>
+            <text class="a-label" x="250" y="52" text-anchor="middle">② code</text>
+            <line class="a-flow" x1="370" y1="80" x2="398" y2="80" marker-end="url(#arr-rfid)"/>
+            <text class="a-label" x="396" y="52" text-anchor="end">③ HTTP</text>
+            <line class="a-flow a-flow--alt" x1="370" y1="186" x2="398" y2="186" marker-end="url(#arr-rfid-alt)"/>
+            <text class="a-label" x="318" y="150" text-anchor="middle">④ views (login)</text>
+          </svg>
+          <ol class="arch-steps">
+            <li>The employee taps their <b>RFID card</b> on the NFC reader.</li>
+            <li>The <b>Python script</b> reads the code from the serial port (pySerial).</li>
+            <li>It sends it to the <b>PHP API</b>, which records a clock-in or clock-out in <b>MySQL</b> and shows "Hello" or "Goodbye".</li>
+            <li>The manager signs in (hashed password) and reviews clock-ins and total hours per week and per month.</li>
+          </ol>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== PANNEAU : PARCOURS ===== -->
+  <section class="panel" id="parcours" aria-label="Journey">
+    <header class="panel-head">
+      <span class="http-ok">200 OK</span>
+      <span class="panel-path">GET /journey</span>
+      <button class="panel-close" aria-label="Close">✕</button>
+    </header>
+    <div class="panel-body">
+      <h2>Journey</h2>
+
+      <!-- In progress: this year's courses, shown as packets in transit -->
+      <div class="transit">
+        <h3 class="transit-title"><span class="led"></span><span>In transit · 1st year at ENIAD (2026 – 2027)</span></h3>
+        <ul class="transit-list">
+          <li><span class="pkt">PKT-01</span><span class="transit-name">Operating systems &amp; system programming</span><span class="transit-bar"></span></li>
+          <li><span class="pkt">PKT-02</span><span class="transit-name">Object-oriented programming in Java</span><span class="transit-bar"></span></li>
+          <li><span class="pkt">PKT-03</span><span class="transit-name">Object-oriented programming in Python</span><span class="transit-bar"></span></li>
+          <li><span class="pkt">PKT-04</span><span class="transit-name">Databases: Merise, SQL, Oracle</span><span class="transit-bar"></span></li>
+          <li><span class="pkt">PKT-05</span><span class="transit-name">Web development: HTML, CSS, JavaScript</span><span class="transit-bar"></span></li>
+          <li><span class="pkt">PKT-06</span><span class="transit-name">Statistics with Python (pandas)</span><span class="transit-bar"></span></li>
+        </ul>
+      </div>
+
+      <h3 class="timeline-title">History</h3>
+      <ol class="timeline">
+        <li><span class="date">2026 — …</span><strong>Engineering degree — Computer Engineering</strong><em>ENIAD Berkane</em></li>
+        <li><span class="date">2026</span><strong>Final internship</strong><em>CHU Mohammed VI University Hospital — Oujda</em></li>
+        <li><span class="date">2025</span><strong>Internship</strong><em>Nadigit</em></li>
+        <li><span class="date">2024 — 2026</span><strong>DUT in Network Management &amp; Security</strong><em>EST Oujda</em></li>
+        <li><span class="date">2023 — 2024</span><strong>High school diploma — Physical Sciences</strong><em>Lycée Mohammed V</em></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===== PANNEAU : CONTACT ===== -->
+  <section class="panel" id="contact" aria-label="Contact">
+    <header class="panel-head">
+      <span class="http-ok">200 OK</span>
+      <span class="panel-path">GET /contact</span>
+      <button class="panel-close" aria-label="Close">✕</button>
+    </header>
+    <div class="panel-body">
+      <h2>Contact</h2>
+      <ul class="contact-list">
+        <li><span>Email</span><a href="mailto:medito1392006@gmail.com">medito1392006@gmail.com</a></li>
+        <li><span>GitHub</span><a href="https://github.com/ibnotahar-mhamed-ops" target="_blank" rel="noopener">ibnotahar-mhamed-ops</a></li>
+        <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/m-hamed-ibno-tahar-381389352" target="_blank" rel="noopener">M'hamed Ibno Tahar</a></li>
+        <li><span>Location</span>Nador, Morocco</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== PANNEAU : CV ===== -->
+  <section class="panel" id="cv" aria-label="Resume">
+    <header class="panel-head">
+      <span class="http-ok">200 OK</span>
+      <span class="panel-path">GET /cv.pdf</span>
+      <button class="panel-close" aria-label="Close">✕</button>
+    </header>
+    <div class="panel-body">
+      <h2>Resume</h2>
+      <p class="lead">My background, projects and skills on one page (in French).</p>
+      <div class="cv-actions">
+        <a class="btn" href="../assets/cv.pdf" download>⬇ Download resume</a>
+        <a class="btn btn--ghost" href="../assets/cv.pdf" target="_blank" rel="noopener">↗ Open in a new tab</a>
+      </div>
+      <iframe class="cv-frame" src="../assets/cv.pdf#view=FitH" title="Resume preview" loading="lazy"></iframe>
+    </div>
+  </section>
+
+  <!-- ===== TERMINAL INTERACTIF ===== -->
+  <div class="terminal" id="terminal" role="dialog" aria-label="Interactive terminal">
+    <div class="term-head">
+      <span class="term-dots"><i></i><i></i><i></i></span>
+      <span>visitor@net-mhamed: ~</span>
+      <button class="term-close" id="term-close" aria-label="Close the terminal">✕</button>
+    </div>
+    <div class="term-body" id="term-body">
+      <div id="term-output" aria-live="polite"></div>
+      <form class="term-line" id="term-form" autocomplete="off">
+        <label class="term-prompt" for="term-input">visitor@net-mhamed:~$</label>
+        <input class="term-input" id="term-input" spellcheck="false" autocapitalize="off" autocorrect="off">
+      </form>
+    </div>
+  </div>
+  <script src="../js/main.js" defer></script>
+</body>
+</html>

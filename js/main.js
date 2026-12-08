@@ -18,10 +18,16 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 // Respecte le réglage "réduire les animations" du système
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// Langue de la page : <html lang="fr"> ou <html lang="en">
+const EN = document.documentElement.lang === "en";
+const tr = (fr, en) => (EN ? en : fr);    // choisit le texte selon la langue
+
 let busy = false;        // empêche de cliquer pendant qu'un paquet voyage
 let openPanel = null;    // le panneau actuellement ouvert
 
 // ---------- 2. OUTILS ----------
+// Nom affiché d'un nœud (ex. "projets" en français, "projects" en anglais)
+const nameOf = (node) => node.querySelector(".node-sub").textContent.trim().replace(/^\//, "");
 // Attendre X millisecondes (utilisé avec await)
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, reduceMotion ? 0 : ms));
 
@@ -78,7 +84,7 @@ function linkOf(node) {
 // ---------- 5. SÉQUENCE DE DÉMARRAGE : SCAN NMAP ----------
 async function boot() {
   drawLinks();
-  log("nmap -sn 10.0.0.0/24 — démarrage du scan…");
+  log(tr("nmap -sn 10.0.0.0/24 — démarrage du scan…", "nmap -sn 10.0.0.0/24 — starting scan…"));
   await wait(900);
   core.classList.add("is-online");
 
@@ -114,7 +120,7 @@ async function boot() {
         const { node } = targets[found];
         node.classList.add("is-online");
         linkOf(node).classList.add("is-drawn");
-        log(`Hôte découvert : ${node.dataset.ip} (${node.dataset.target}) — up`, true);
+        log(`${tr("Hôte découvert", "Host discovered")} : ${node.dataset.ip} (${nameOf(node)}) — up`, true);
         found++;
       }
 
@@ -129,7 +135,8 @@ async function boot() {
   });
 
   await wait(400);
-  log(`Scan terminé : ${nodes.length + 1} hôtes actifs — cliquez sur un nœud ou ouvrez le >_ terminal`);
+  log(tr(`Scan terminé : ${nodes.length + 1} hôtes actifs — cliquez sur un nœud ou ouvrez le >_ terminal`,
+          `Scan complete: ${nodes.length + 1} hosts up — click a node or open the >_ terminal`));
 
   // Si l'adresse contient #projets (par ex.), on ouvre directement ce nœud
   const startNode = nodes.find((n) => "#" + n.dataset.target === location.hash);
@@ -187,7 +194,7 @@ function closeSection() {
   svg.querySelectorAll(".link").forEach((l) => l.classList.remove("is-active"));
   document.querySelector(`.node[data-target="${id}"]`)?.focus();
   history.replaceState(null, "", location.pathname);
-  log("Connexion fermée — en attente d'une requête");
+  log(tr("Connexion fermée — en attente d'une requête", "Connection closed — waiting for a request"));
 }
 
 // ---------- 8. CLIC SUR UN NŒUD ----------
@@ -202,9 +209,9 @@ nodes.forEach((node) => {
       l.classList.toggle("is-active", l.dataset.target === target)
     );
 
-    log(`ping ${node.dataset.ip} → GET /${target}`);
+    log(`ping ${node.dataset.ip} → GET /${nameOf(node)}`);
     await sendPacket(node);
-    log(`200 OK — /${target}`);
+    log(`200 OK — /${nameOf(node)}`);
     openSection(target);
 
     busy = false;
@@ -220,7 +227,7 @@ document.addEventListener("keydown", (e) => {
 
 // ---------- 9. BARRE D'ÉTAT : HORLOGE + PING ----------
 function tick() {
-  clock.textContent = new Date().toLocaleTimeString("fr-FR");
+  clock.textContent = new Date().toLocaleTimeString(tr("fr-FR", "en-GB"));
 }
 function updatePing() {
   ping.textContent = `ping ${Math.round(8 + Math.random() * 16)} ms`;
@@ -240,7 +247,9 @@ document.querySelectorAll(".arch-toggle").forEach((btn) => {
     const willOpen = arch.hidden;
     arch.hidden = !willOpen;
     btn.setAttribute("aria-expanded", willOpen);
-    btn.textContent = willOpen ? "▾ masquer l'architecture" : "▸ voir l'architecture";
+    btn.textContent = willOpen
+      ? tr("▾ masquer l'architecture", "▾ hide architecture")
+      : tr("▸ voir l'architecture", "▸ show architecture");
   });
 });
 // ---------- 13. TERMINAL INTERACTIF ----------
@@ -250,16 +259,25 @@ const termOutput = document.getElementById("term-output");
 const termForm   = document.getElementById("term-form");
 const termInput  = document.getElementById("term-input");
 const termToggle = document.getElementById("term-toggle");
-const PROMPT     = "visiteur@net-mhamed:~$";
+const PROMPT     = tr("visiteur", "visitor") + "@net-mhamed:~$";
 
-const sections = nodes.map((n) => n.dataset.target);   // profil, competences, projets…
 const cmdHistory = [];   // (pas « history » : ce nom cacherait window.history)
 let historyIndex = 0;
+
+// Noms acceptés pour chaque section : "projets", "projects", "cv.pdf"…
+const aliases = {};
+nodes.forEach((n) => {
+  aliases[n.dataset.target] = n.dataset.target;
+  aliases[nameOf(n).toLowerCase()] = n.dataset.target;
+});
+// Les noms anglais marchent aussi sur la version française (et inversement)
+Object.assign(aliases, { profile: "profil", skills: "competences", projects: "projets", journey: "parcours", resume: "cv" });
 
 // Protège l'affichage contre le HTML tapé par le visiteur
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // "Compétences/" → "competences"
 const clean = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^\/+|\/+$/g, "");
+const resolve = (arg) => aliases[arg];   // "projects" → "projets"
 
 function print(html, cls = "") {
   const line = document.createElement("div");
@@ -283,22 +301,27 @@ function getServers() {
 // ----- Les commandes -----
 const commands = {
   help() {
+    const projects = tr("projets", "projects");
     const list = [
-      ["whoami", "qui suis-je ?"],
-      ["ls [projets]", "lister les sections (ou les projets)"],
-      ["open <section>", "ouvrir une section (ex. open projets)"],
-      ["cat <projet>", "détails d'un projet (ex. cat srv-proxy-cas)"],
-      ["ping <section>", "tester la connexion à un nœud"],
-      ["skills", "compétences techniques"],
-      ["contact", "me contacter"],
-      ["cv", "télécharger mon CV"],
-      ["nmap", "scanner le réseau"],
-      ["uptime", "depuis quand je suis « en ligne »"],
-      ["history · date · clear · exit", "outils du terminal"],
+      ["whoami", tr("qui suis-je ?", "who am I?")],
+      [`ls [${projects}]`, tr("lister les sections (ou les projets)", "list sections (or projects)")],
+      ["open <section>", tr(`ouvrir une section (ex. open ${projects})`, `open a section (e.g. open ${projects})`)],
+      [tr("cat <projet>", "cat <project>"), tr("détails d'un projet (ex. cat srv-proxy-cas)", "project details (e.g. cat srv-proxy-cas)")],
+      ["ping <section>", tr("tester la connexion à un nœud", "test the connection to a node")],
+      ["skills", tr("compétences techniques", "technical skills")],
+      [tr("cours", "courses"), tr("ce que j'apprends en ce moment", "what I'm learning right now")],
+      ["contact", tr("me contacter", "get in touch")],
+      ["cv", tr("télécharger mon CV", "download my resume")],
+      ["nmap", tr("scanner le réseau", "scan the network")],
+      ["uptime", tr("depuis quand je suis « en ligne »", "how long I've been \"online\"")],
+      ["history · date · clear · exit", tr("outils du terminal", "terminal tools")],
     ];
-    print("Commandes disponibles :", "t-muted");
+    print(tr("Commandes disponibles :", "Available commands:"), "t-muted");
     list.forEach(([c, d]) => print(`<span class="t-cmd">${esc(c.padEnd(30, " "))}</span>${d}`));
-    print("Astuces : <kbd>Tab</kbd> complète, <kbd>↑</kbd> <kbd>↓</kbd> parcourent l'historique.", "t-muted");
+    print(tr("Astuces : <kbd>Tab</kbd> complète, <kbd>↑</kbd> <kbd>↓</kbd> parcourent l'historique.",
+             "Tips: <kbd>Tab</kbd> completes, <kbd>↑</kbd> <kbd>↓</kbd> browse history."), "t-muted");
+    print(tr("Raccourcis : touches <kbd>1</kbd> à <kbd>6</kbd> (sections), <kbd>T</kbd> (terminal), <kbd>Échap</kbd> (fermer).",
+             "Shortcuts: keys <kbd>1</kbd> to <kbd>6</kbd> (sections), <kbd>T</kbd> (terminal), <kbd>Esc</kbd> (close)."), "t-muted");
   },
 
   whoami() {
@@ -312,30 +335,31 @@ const commands = {
   },
 
   ls(arg) {
-    if (arg === "projets") {
+    if (resolve(arg) === "projets") {
       getServers().forEach((s) => print(`<span class="t-ok">●</span> ${s.name.padEnd(20, " ")}<span class="t-muted">${s.title}</span>`));
       return;
     }
-    print(sections.map((s) => (s === "cv" ? "cv.pdf" : `<span class="t-dir">${s}/</span>`)).join("   "));
+    print(nodes.map((n) => (n.dataset.target === "cv" ? nameOf(n) : `<span class="t-dir">${nameOf(n)}/</span>`)).join("   "));
   },
 
   open(arg) {
-    if (arg === "cv.pdf") arg = "cv";
-    if (!sections.includes(arg)) {
-      print(`open : section introuvable : ${esc(arg || "(vide)")}. Essayez : ${sections.join(", ")}`, "t-err");
+    const target = resolve(arg);
+    if (!target) {
+      print(`open : ${tr("section introuvable", "no such section")} : ${esc(arg || tr("(vide)", "(empty)"))}. ${tr("Essayez", "Try")} : ${nodes.map(nameOf).join(", ")}`, "t-err");
       return;
     }
-    print(`Connexion à /${arg}…`, "t-ok");
+    const node = nodes.find((n) => n.dataset.target === target);
+    print(`${tr("Connexion à", "Connecting to")} /${nameOf(node)}…`, "t-ok");
     setTimeout(() => {
       closeTerminal();
-      document.querySelector(`.node[data-target="${arg}"]`).click();   // relance le paquet + le panneau
+      node.click();   // relance le paquet + le panneau
     }, 400);
   },
 
   cat(arg) {
     const s = getServers().find((x) => x.name === arg);
     if (!s) {
-      print(`cat : ${esc(arg || "(vide)")} : fichier introuvable. Tapez <span class="t-cmd">ls projets</span>.`, "t-err");
+      print(`cat : ${esc(arg || tr("(vide)", "(empty)"))} : ${tr("fichier introuvable", "no such file")}. ${tr("Tapez", "Type")} <span class="t-cmd">ls ${tr("projets", "projects")}</span>.`, "t-err");
       return;
     }
     print(s.title, "t-ok");
@@ -345,22 +369,24 @@ const commands = {
   },
 
   async ping(arg) {
-    const node = nodes.find((n) => n.dataset.target === arg);
+    const node = nodes.find((n) => n.dataset.target === resolve(arg));
     if (!node) {
-      print(`ping : hôte inconnu : ${esc(arg || "(vide)")}`, "t-err");
+      print(`ping : ${tr("hôte inconnu", "unknown host")} : ${esc(arg || tr("(vide)", "(empty)"))}`, "t-err");
       return;
     }
     const ip = node.dataset.ip;
-    print(`PING ${arg} (${ip}) 56 octets de données.`);
+    const host = nameOf(node);
+    print(`PING ${host} (${ip}) 56 ${tr("octets de données", "data bytes")}.`);
     const times = [];
     for (let i = 1; i <= 4; i++) {
       await wait(350);
       const t = (6 + Math.random() * 14).toFixed(1);
       times.push(+t);
-      print(`64 octets de ${ip} : icmp_seq=${i} ttl=64 temps=${t} ms`);
+      print(tr(`64 octets de ${ip} : icmp_seq=${i} ttl=64 temps=${t} ms`, `64 bytes from ${ip}: icmp_seq=${i} ttl=64 time=${t} ms`));
     }
     const avg = (times.reduce((a, b) => a + b, 0) / times.length).toFixed(1);
-    print(`--- ${arg} : 4 paquets transmis, 4 reçus, 0 % de perte, moyenne ${avg} ms`, "t-ok");
+    print(tr(`--- ${host} : 4 paquets transmis, 4 reçus, 0 % de perte, moyenne ${avg} ms`,
+             `--- ${host}: 4 packets transmitted, 4 received, 0% packet loss, avg ${avg} ms`), "t-ok");
   },
 
   skills() {
@@ -380,21 +406,34 @@ const commands = {
   },
 
   cv() {
-    print("Téléchargement de cv.pdf…", "t-ok");
+    print(tr("Téléchargement de cv.pdf…", "Downloading cv.pdf…"), "t-ok");
     const a = document.createElement("a");
-    a.href = "assets/cv.pdf";
+    a.href = document.querySelector(".status-cv").getAttribute("href");   // même lien que la barre d'état
     a.download = "cv.pdf";
     a.click();
   },
 
   history() { cmdHistory.forEach((h, i) => print(`${String(i + 1).padStart(3, " ")}  ${esc(h)}`)); },
-  date()    { print(new Date().toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "medium" })); },
+  date()    { print(new Date().toLocaleString(tr("fr-FR", "en-GB"), { dateStyle: "full", timeStyle: "medium" })); },
   clear()   { termOutput.innerHTML = ""; },
   exit()    { closeTerminal(); },
-  sudo()    { print("Permission refusée : visiteur n'est pas dans le fichier sudoers. Cet incident sera signalé. 😄", "t-warn"); },
+  sudo()    {
+    print(tr("Permission refusée : visiteur n'est pas dans le fichier sudoers. Cet incident sera signalé. 😄",
+             "Permission denied: visitor is not in the sudoers file. This incident will be reported. 😄"), "t-warn");
+  },
+
+  // Ce que j'apprends en ce moment (lu dans la section « En cours » du panneau Parcours)
+  cours() {
+    const title = document.querySelector(".transit-title");
+    if (title) print(title.textContent.trim(), "t-ok");
+    document.querySelectorAll(".transit-list li").forEach((li) => {
+      print(`<span class="t-warn">${li.querySelector(".pkt").textContent}</span>  ${li.querySelector(".transit-name").textContent}  <span class="t-muted">[${tr("en transit", "in transit")}]</span>`);
+    });
+  },
 };
 // Synonymes
 commands.cd = commands.open;
+commands.courses = commands.cours;
 commands["?"] = commands.help;
 
 async function run(raw) {
@@ -406,7 +445,7 @@ async function run(raw) {
   const [cmd, ...rest] = raw.trim().split(/\s+/);
   const fn = commands[clean(cmd)];
   if (!fn) {
-    print(`${esc(cmd)} : commande introuvable. Tapez <span class="t-cmd">help</span>.`, "t-err");
+    print(`${esc(cmd)} : ${tr("commande introuvable", "command not found")}. ${tr("Tapez", "Type")} <span class="t-cmd">help</span>.`, "t-err");
     return;
   }
   termInput.disabled = true;           // pendant un ping, on attend la fin
@@ -438,7 +477,7 @@ termInput.addEventListener("keydown", (e) => {
     const last = parts.pop();
     const pool = parts.length === 0
       ? Object.keys(commands)
-      : [...sections, ...getServers().map((s) => s.name)];
+      : [...Object.keys(aliases), ...getServers().map((s) => s.name)];
     const matches = pool.filter((w) => w.startsWith(clean(last)));
     if (matches.length === 1) termInput.value = [...parts, matches[0]].join(" ") + " ";
     else if (matches.length > 1) print(matches.join("   "), "t-muted");
@@ -452,12 +491,14 @@ function openTerminal() {
   termToggle.setAttribute("aria-expanded", "true");
   if (!term.dataset.ready) {
     print("NET-MHAMED shell v1.0", "t-ok");
-    print(`Bienvenue ! Tapez <span class="t-cmd">help</span> pour voir les commandes.`, "t-muted");
+    print(tr(`Bienvenue ! Tapez <span class="t-cmd">help</span> pour voir les commandes.`,
+             `Welcome! Type <span class="t-cmd">help</span> to see the commands.`), "t-muted");
     term.dataset.ready = "1";
   }
   setTimeout(() => termInput.focus(), 50);
 }
 function closeTerminal() {
+  termInput.blur();                       // rend le clavier aux raccourcis (1 à 6, T)
   term.classList.remove("is-open");
   termToggle.setAttribute("aria-expanded", "false");
 }
@@ -486,7 +527,7 @@ function uptimeText() {
     y--;
     m += 12;
   }
-  return `${y} an${y > 1 ? "s" : ""} ${m} mois ${d} j`;
+  return tr(`${y} an${y > 1 ? "s" : ""} ${m} mois ${d} j`, `${y} yr${y > 1 ? "s" : ""} ${m} mo ${d} d`);
 }
 function updateUptime() { uptimeEl.textContent = "uptime " + uptimeText(); }
 updateUptime();
@@ -494,13 +535,13 @@ setInterval(updateUptime, 60000);
 
 // Deux nouvelles commandes pour le terminal
 commands.uptime = () => {
-  print(`up ${uptimeText()} — depuis le début de mes études en informatique (septembre 2024)`, "t-ok");
+  print(`up ${uptimeText()} — ${tr("depuis le début de mes études en informatique (septembre 2024)", "since I started studying computer science (September 2024)")}`, "t-ok");
 };
 
 commands.nmap = async () => {
   print("Starting Nmap 7.94 ( https://nmap.org )");
   print("Nmap scan report for 10.0.0.0/24", "t-muted");
-  const hosts = [{ ip: "10.0.0.1", name: "core-router" }, ...nodes.map((n) => ({ ip: n.dataset.ip, name: n.dataset.target }))];
+  const hosts = [{ ip: "10.0.0.1", name: "core-router" }, ...nodes.map((n) => ({ ip: n.dataset.ip, name: nameOf(n) }))];
   for (const h of hosts) {
     await wait(180);
     const lat = (0.002 + Math.random() * 0.02).toFixed(3);
@@ -509,5 +550,25 @@ commands.nmap = async () => {
   print(`Nmap done: 256 IP addresses (${hosts.length} hosts up) scanned in 1.42 seconds`, "t-ok");
 };
 
-// ---------- 15. C'EST PARTI ----------
+// ---------- 15. RACCOURCIS CLAVIER ----------
+// 1 à 6 : ouvrir une section · T : terminal · Échap : fermer
+nodes.forEach((n, i) => (n.dataset.key = i + 1));   // affiche le numéro sur chaque nœud (voir CSS)
+
+document.addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;              // laisse Ctrl+C, etc. tranquilles
+  if (e.target.matches("input, textarea")) return;             // pas pendant qu'on tape dans le terminal
+
+  const index = Number(e.key) - 1;
+  if (nodes[index]) {
+    e.preventDefault();
+    if (term.classList.contains("is-open")) closeTerminal();
+    if (openPanel) closeSection();
+    nodes[index].click();
+  } else if (e.key.toLowerCase() === "t") {
+    e.preventDefault();
+    term.classList.contains("is-open") ? closeTerminal() : openTerminal();
+  }
+});
+
+// ---------- 16. C'EST PARTI ----------
 boot();

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>404 — Destination Host Unreachable</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- Chemins absolus ("/css/…") : la page 404 peut s'afficher à n'importe quelle adresse du site -->
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body { overflow: auto; }
+    .status-led.is-down { background: #ff6b6b; box-shadow: 0 0 8px #ff6b6b; }
+
+    .unreachable {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 70px 20px 40px;
+      text-align: center;
+    }
+    .code-404 {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: clamp(72px, 18vw, 150px);
+      line-height: 1;
+      color: transparent;
+      -webkit-text-stroke: 1.5px var(--accent);
+      text-shadow: 0 0 40px rgba(46, 242, 160, 0.25);
+    }
+    .unreachable h1 { margin: 0; font-size: clamp(22px, 4vw, 32px); }
+    .unreachable .sub { margin: 0; color: var(--muted); }
+    .unreachable .sub em { font-style: normal; font-size: 13px; }
+
+    .trace {
+      width: min(620px, 100%);
+      margin: 8px 0;
+      padding: 16px 18px;
+      min-height: 190px;
+      text-align: left;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--text);
+      background: rgba(4, 7, 11, 0.9);
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .trace .ok   { color: var(--accent); }
+    .trace .warn { color: var(--packet); }
+    .trace .err  { color: #ff6b6b; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  </style>
+</head>
+<body>
+
+  <header class="statusbar">
+    <span class="status-led is-down"></span>
+    <span class="status-text">NET-MHAMED · HOST UNREACHABLE</span>
+  </header>
+
+  <main class="unreachable">
+    <p class="code-404" aria-hidden="true">404</p>
+    <h1>Destination Host Unreachable</h1>
+    <p class="sub">Cette page n'existe pas sur le réseau.<br><em>This page does not exist on the network.</em></p>
+
+    <pre class="trace" id="trace" aria-live="polite"></pre>
+
+    <div class="actions">
+      <a class="btn" href="/">← Retour au réseau</a>
+      <a class="btn btn--ghost" href="/en/">Back to the network (EN)</a>
+    </div>
+  </main>
+
+  <script>
+    // Un faux "traceroute" vers la page demandée, ligne par ligne
+    const trace = document.getElementById("trace");
+    const path = decodeURIComponent(location.pathname);
+    const lines = [
+      ["", `$ traceroute ${location.host || "net-mhamed"}${path}`],
+      ["", " 1  10.0.0.1 (core-router)      0.412 ms"],
+      ["", " 2  10.0.0.254 (gateway)        1.208 ms"],
+      ["warn", " 3  * * *"],
+      ["warn", " 4  * * *"],
+      ["err", `traceroute : ${path} — destination injoignable (404)`],
+      ["ok", "Astuce : retournez au réseau principal ↓"],
+    ];
+
+    let i = 0;
+    function next() {
+      if (i >= lines.length) return;
+      const [cls, text] = lines[i++];
+      const span = document.createElement("span");
+      if (cls) span.className = cls;
+      span.textContent = text + "\n";   // textContent : l'adresse tapée n'est jamais interprétée comme du HTML
+      trace.appendChild(span);
+      setTimeout(next, 380);
+    }
+    next();
+  </script>
+</body>
+</html>
