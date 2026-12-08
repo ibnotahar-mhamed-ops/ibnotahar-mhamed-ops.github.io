@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Portfolio de M'hamed IBNO TAHAR — élève ingénieur en Génie Informatique : réseaux, virtualisation et développement web.">
   <title>M'hamed IBNO TAHAR — Portfolio</title>
+  <link rel="icon" type="image/svg+xml" href="assets/amazigh.svg">
   <link rel="alternate" hreflang="en" href="https://ibnotahar-mhamed-ops.github.io/en/">
 
   <!-- Polices : une "terminal" pour les détails techniques, une moderne pour les titres -->
@@ -12,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
   <script>document.documentElement.classList.add("js");</script>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body>
 
@@ -24,8 +25,7 @@
     <span class="status-uptime" id="uptime" title="Depuis le début de mes études en informatique (septembre 2024)">uptime --</span>
     <span class="status-clock" id="clock">--:--:--</span>
     <a class="status-cv" href="assets/cv.pdf" download>⬇ cv.pdf</a>
-    <button class="status-term" id="term-toggle" aria-controls="terminal" aria-expanded="false" title="Raccourci : T">&gt;_ terminal</button>
-    <a class="status-lang" href="en/" hreflang="en" lang="en" title="English version">EN</a>
+    <a class="status-lang" href="en/index.html" hreflang="en" lang="en" title="English version">EN</a>
   </header>
 
   <!-- ===== LA TOPOLOGIE RÉSEAU (page d'accueil) ===== -->
@@ -67,6 +67,18 @@
 
     <!-- La console en bas de l'écran -->
     <p class="console" id="console">&gt; Cliquez sur un nœud pour l'interroger<span class="cursor">_</span></p>
+
+    <!-- L'application "terminal" : un clic l'ouvre -->
+    <!-- Emblème : le drapeau amazigh, en haut à droite -->
+    <span class="region-flag" tabindex="0" aria-label="Drapeau amazigh — Nador">
+      <img src="assets/amazigh.svg" alt="">
+      <span class="region-flag-tip">ⵣ Drapeau amazigh · Nador</span>
+    </span>
+
+    <button class="app-icon" id="term-app" aria-controls="terminal" aria-expanded="false" aria-label="Ouvrir le terminal" title="Terminal (raccourci : T)">
+      <span class="app-glyph">&gt;_</span>
+      <span class="app-name">terminal</span>
+    </button>
   </main>
 
   <!-- Fond sombre derrière les panneaux -->
@@ -458,6 +470,6 @@
       </form>
     </div>
   </div>
-  <script src="js/main.js" defer></script>
+  <script src="js/main.js?v=9" defer></script>
 </body>
 </html>

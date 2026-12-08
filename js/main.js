@@ -258,7 +258,7 @@ const termBody   = document.getElementById("term-body");
 const termOutput = document.getElementById("term-output");
 const termForm   = document.getElementById("term-form");
 const termInput  = document.getElementById("term-input");
-const termToggle = document.getElementById("term-toggle");
+const termApp    = document.getElementById("term-app");      // l'icône qui ouvre le terminal
 const PROMPT     = tr("visiteur", "visitor") + "@net-mhamed:~$";
 
 const cmdHistory = [];   // (pas « history » : ce nom cacherait window.history)
@@ -488,7 +488,8 @@ termInput.addEventListener("keydown", (e) => {
 function openTerminal() {
   if (openPanel) closeSection();
   term.classList.add("is-open");
-  termToggle.setAttribute("aria-expanded", "true");
+  termApp.classList.add("is-running");     // petit point sous l'icône, comme dans un dock
+  termApp.setAttribute("aria-expanded", "true");
   if (!term.dataset.ready) {
     print("NET-MHAMED shell v1.0", "t-ok");
     print(tr(`Bienvenue ! Tapez <span class="t-cmd">help</span> pour voir les commandes.`,
@@ -500,10 +501,19 @@ function openTerminal() {
 function closeTerminal() {
   termInput.blur();                       // rend le clavier aux raccourcis (1 à 6, T)
   term.classList.remove("is-open");
-  termToggle.setAttribute("aria-expanded", "false");
+  termApp.classList.remove("is-running");
+  termApp.setAttribute("aria-expanded", "false");
 }
 
-termToggle.addEventListener("click", () => (term.classList.contains("is-open") ? closeTerminal() : openTerminal()));
+// L'icône d'application : petite animation de lancement, puis ouverture
+termApp.addEventListener("click", () => {
+  if (term.classList.contains("is-open")) return closeTerminal();
+  termApp.classList.add("is-launching");
+  setTimeout(() => {
+    termApp.classList.remove("is-launching");
+    openTerminal();
+  }, reduceMotion ? 0 : 450);
+});
 document.getElementById("term-close").addEventListener("click", closeTerminal);
 termBody.addEventListener("click", () => termInput.focus());   // clic n'importe où → on peut taper
 document.addEventListener("keydown", (e) => {
