@@ -199,4 +199,227 @@ document.querySelectorAll(".arch-toggle").forEach((btn) => {
     btn.textContent = willOpen ? "▾ masquer l'architecture" : "▸ voir l'architecture";
   });
 });
+// ---------- 13. TERMINAL INTERACTIF ----------
+const term       = document.getElementById("terminal");
+const termBody   = document.getElementById("term-body");
+const termOutput = document.getElementById("term-output");
+const termForm   = document.getElementById("term-form");
+const termInput  = document.getElementById("term-input");
+const termToggle = document.getElementById("term-toggle");
+const PROMPT     = "visiteur@net-mhamed:~$";
+
+const sections = nodes.map((n) => n.dataset.target);   // profil, competences, projets…
+const history = [];
+let historyIndex = 0;
+
+// Protège l'affichage contre le HTML tapé par le visiteur
+const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// "Compétences/" → "competences"
+const clean = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^\/+|\/+$/g, "");
+
+function print(html, cls = "") {
+  const line = document.createElement("div");
+  line.className = "t-line " + cls;
+  line.innerHTML = html;
+  termOutput.appendChild(line);
+  termBody.scrollTop = termBody.scrollHeight;
+}
+
+// Les projets sont lus directement dans le HTML : une seule source de vérité
+function getServers() {
+  return [...document.querySelectorAll(".server")].map((s) => ({
+    name:  s.querySelector(".server-name").textContent.trim(),
+    title: s.querySelector("h3").textContent.trim(),
+    meta:  s.querySelector(".meta").textContent.trim(),
+    desc:  s.querySelector(".meta + p").textContent.trim(),
+    tags:  [...s.querySelectorAll(".tags li")].map((li) => li.textContent.trim()),
+  }));
+}
+
+// ----- Les commandes -----
+const commands = {
+  help() {
+    const list = [
+      ["whoami", "qui suis-je ?"],
+      ["ls [projets]", "lister les sections (ou les projets)"],
+      ["open <section>", "ouvrir une section (ex. open projets)"],
+      ["cat <projet>", "détails d'un projet (ex. cat srv-proxy-cas)"],
+      ["ping <section>", "tester la connexion à un nœud"],
+      ["skills", "compétences techniques"],
+      ["contact", "me contacter"],
+      ["cv", "télécharger mon CV"],
+      ["history · date · clear · exit", "outils du terminal"],
+    ];
+    print("Commandes disponibles :", "t-muted");
+    list.forEach(([c, d]) => print(`<span class="t-cmd">${esc(c.padEnd(30, " "))}</span>${d}`));
+    print("Astuces : <kbd>Tab</kbd> complète, <kbd>↑</kbd> <kbd>↓</kbd> parcourent l'historique.", "t-muted");
+  },
+
+  whoami() {
+    print(document.querySelector("#core .node-label").textContent, "t-ok");
+    print(document.querySelector("#profil .lead").textContent);
+    document.querySelectorAll("#profil .facts li").forEach((li) => {
+      const label = li.querySelector("span").textContent;
+      const value = li.textContent.replace(label, "").trim();
+      print(`<span class="t-muted">${label.padEnd(14, " ")}</span>${value}`);
+    });
+  },
+
+  ls(arg) {
+    if (arg === "projets") {
+      getServers().forEach((s) => print(`<span class="t-ok">●</span> ${s.name.padEnd(20, " ")}<span class="t-muted">${s.title}</span>`));
+      return;
+    }
+    print(sections.map((s) => (s === "cv" ? "cv.pdf" : `<span class="t-dir">${s}/</span>`)).join("   "));
+  },
+
+  open(arg) {
+    if (arg === "cv.pdf") arg = "cv";
+    if (!sections.includes(arg)) {
+      print(`open : section introuvable : ${esc(arg || "(vide)")}. Essayez : ${sections.join(", ")}`, "t-err");
+      return;
+    }
+    print(`Connexion à /${arg}…`, "t-ok");
+    setTimeout(() => {
+      closeTerminal();
+      document.querySelector(`.node[data-target="${arg}"]`).click();   // relance le paquet + le panneau
+    }, 400);
+  },
+
+  cat(arg) {
+    const s = getServers().find((x) => x.name === arg);
+    if (!s) {
+      print(`cat : ${esc(arg || "(vide)")} : fichier introuvable. Tapez <span class="t-cmd">ls projets</span>.`, "t-err");
+      return;
+    }
+    print(s.title, "t-ok");
+    print(s.meta, "t-muted");
+    print(s.desc);
+    print(`<span class="t-muted">stack :</span> ${s.tags.join(" · ")}`);
+  },
+
+  async ping(arg) {
+    const node = nodes.find((n) => n.dataset.target === arg);
+    if (!node) {
+      print(`ping : hôte inconnu : ${esc(arg || "(vide)")}`, "t-err");
+      return;
+    }
+    const ip = node.dataset.ip;
+    print(`PING ${arg} (${ip}) 56 octets de données.`);
+    const times = [];
+    for (let i = 1; i <= 4; i++) {
+      await wait(350);
+      const t = (6 + Math.random() * 14).toFixed(1);
+      times.push(+t);
+      print(`64 octets de ${ip} : icmp_seq=${i} ttl=64 temps=${t} ms`);
+    }
+    const avg = (times.reduce((a, b) => a + b, 0) / times.length).toFixed(1);
+    print(`--- ${arg} : 4 paquets transmis, 4 reçus, 0 % de perte, moyenne ${avg} ms`, "t-ok");
+  },
+
+  skills() {
+    document.querySelectorAll("#competences .skill-group").forEach((g) => {
+      const tags = [...g.querySelectorAll(".tags li")].map((li) => li.textContent.trim());
+      if (tags.length) print(`<span class="t-cmd">${g.querySelector("h3").textContent.padEnd(26, " ")}</span>${tags.join(", ")}`);
+    });
+  },
+
+  contact() {
+    document.querySelectorAll("#contact .contact-list li").forEach((li) => {
+      const label = li.querySelector("span").textContent;
+      const link = li.querySelector("a");
+      const value = link ? `<a href="${link.href}" target="_blank" rel="noopener">${link.textContent}</a>` : li.lastChild.textContent.trim();
+      print(`<span class="t-muted">${label.padEnd(14, " ")}</span>${value}`);
+    });
+  },
+
+  cv() {
+    print("Téléchargement de cv.pdf…", "t-ok");
+    const a = document.createElement("a");
+    a.href = "assets/cv.pdf";
+    a.download = "cv.pdf";
+    a.click();
+  },
+
+  history() { history.forEach((h, i) => print(`${String(i + 1).padStart(3, " ")}  ${esc(h)}`)); },
+  date()    { print(new Date().toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "medium" })); },
+  clear()   { termOutput.innerHTML = ""; },
+  exit()    { closeTerminal(); },
+  sudo()    { print("Permission refusée : visiteur n'est pas dans le fichier sudoers. Cet incident sera signalé. 😄", "t-warn"); },
+};
+// Synonymes
+commands.cd = commands.open;
+commands["?"] = commands.help;
+
+async function run(raw) {
+  print(`<span class="t-prompt">${PROMPT}</span> ${esc(raw)}`);
+  if (!raw) return;
+  history.push(raw);
+  historyIndex = history.length;
+
+  const [cmd, ...rest] = raw.trim().split(/\s+/);
+  const fn = commands[clean(cmd)];
+  if (!fn) {
+    print(`${esc(cmd)} : commande introuvable. Tapez <span class="t-cmd">help</span>.`, "t-err");
+    return;
+  }
+  termInput.disabled = true;           // pendant un ping, on attend la fin
+  await fn(clean(rest.join(" ")));
+  termInput.disabled = false;
+  termInput.focus();
+}
+
+termForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const value = termInput.value.trim();
+  termInput.value = "";
+  run(value);
+});
+
+// Historique (↑ ↓) et complétion (Tab)
+termInput.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowUp" && historyIndex > 0) {
+    historyIndex--;
+    termInput.value = history[historyIndex];
+    e.preventDefault();
+  } else if (e.key === "ArrowDown") {
+    historyIndex = Math.min(historyIndex + 1, history.length);
+    termInput.value = history[historyIndex] || "";
+    e.preventDefault();
+  } else if (e.key === "Tab") {
+    e.preventDefault();
+    const parts = termInput.value.split(" ");
+    const last = parts.pop();
+    const pool = parts.length === 0
+      ? Object.keys(commands)
+      : [...sections, ...getServers().map((s) => s.name)];
+    const matches = pool.filter((w) => w.startsWith(clean(last)));
+    if (matches.length === 1) termInput.value = [...parts, matches[0]].join(" ") + " ";
+    else if (matches.length > 1) print(matches.join("   "), "t-muted");
+  }
+});
+
+// Ouvrir / fermer
+function openTerminal() {
+  if (openPanel) closeSection();
+  term.classList.add("is-open");
+  termToggle.setAttribute("aria-expanded", "true");
+  if (!term.dataset.ready) {
+    print("NET-MHAMED shell v1.0", "t-ok");
+    print(`Bienvenue ! Tapez <span class="t-cmd">help</span> pour voir les commandes.`, "t-muted");
+    term.dataset.ready = "1";
+  }
+  setTimeout(() => termInput.focus(), 50);
+}
+function closeTerminal() {
+  term.classList.remove("is-open");
+  termToggle.setAttribute("aria-expanded", "false");
+}
+
+termToggle.addEventListener("click", () => (term.classList.contains("is-open") ? closeTerminal() : openTerminal()));
+document.getElementById("term-close").addEventListener("click", closeTerminal);
+termBody.addEventListener("click", () => termInput.focus());   // clic n'importe où → on peut taper
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && term.classList.contains("is-open")) closeTerminal();
+});
 boot();

@@ -22,6 +22,7 @@
     <span class="status-ping" id="ping">ping -- ms</span>
     <span class="status-clock" id="clock">--:--:--</span>
     <a class="status-cv" href="assets/cv.pdf" download>⬇ cv.pdf</a>
+        <button class="status-term" id="term-toggle" aria-controls="terminal" aria-expanded="false">&gt;_ terminal</button>
   </header>
 
   <!-- ===== LA TOPOLOGIE RÉSEAU (page d'accueil) ===== -->
@@ -422,7 +423,21 @@
       <iframe class="cv-frame" src="assets/cv.pdf#view=FitH" title="Aperçu du CV" loading="lazy"></iframe>
     </div>
   </section>
-
+    <!-- ===== TERMINAL INTERACTIF ===== -->
+  <div class="terminal" id="terminal" role="dialog" aria-label="Terminal interactif">
+    <div class="term-head">
+      <span class="term-dots"><i></i><i></i><i></i></span>
+      <span>visiteur@net-mhamed: ~</span>
+      <button class="term-close" id="term-close" aria-label="Fermer le terminal">✕</button>
+    </div>
+    <div class="term-body" id="term-body">
+      <div id="term-output" aria-live="polite"></div>
+      <form class="term-line" id="term-form" autocomplete="off">
+        <label class="term-prompt" for="term-input">visiteur@net-mhamed:~$</label>
+        <input class="term-input" id="term-input" spellcheck="false" autocapitalize="off" autocorrect="off">
+      </form>
+    </div>
+  </div>
   <script src="js/main.js" defer></script>
 </body>
 </html>
