@@ -2,10 +2,247 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <title>Portfolio - IBNO TAHAR M'hamed</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Portfolio de M'hamed IBNO TAHAR — élève ingénieur en Génie Informatique : réseaux, virtualisation et développement web.">
+  <title>M'hamed IBNO TAHAR — Portfolio</title>
+
+  <!-- Polices : une "terminal" pour les détails techniques, une moderne pour les titres -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <h1>Bonjour, je suis M'hamed IBNO TAHAR</h1>
-  <p>Mon portfolio est en construction 🚧</p>
+
+  <!-- ===== BARRE D'ÉTAT (comme un moniteur réseau) ===== -->
+  <header class="statusbar">
+    <span class="status-led"></span>
+    <span class="status-text">NET-MHAMED · ONLINE</span>
+    <span class="status-ping" id="ping">ping -- ms</span>
+    <span class="status-clock" id="clock">--:--:--</span>
+    <a class="status-cv" href="assets/cv.pdf" download>⬇ cv.pdf</a>
+  </header>
+
+  <!-- ===== LA TOPOLOGIE RÉSEAU (page d'accueil) ===== -->
+  <main class="topology" id="topology">
+    <!-- Les câbles seront dessinés ici par JavaScript -->
+    <svg class="links" id="links" aria-hidden="true"></svg>
+
+    <!-- Le nœud central : toi -->
+    <div class="node node--core" id="core">
+      <span class="node-label">M'hamed IBNO TAHAR</span>
+      <span class="node-sub">core-router · 10.0.0.1</span>
+    </div>
+
+    <!-- Les nœuds cliquables : data-target = la section à ouvrir -->
+    <button class="node" data-target="profil" data-ip="10.0.0.2">
+      <span class="node-label">Profil</span>
+      <span class="node-sub">/profil</span>
+    </button>
+    <button class="node" data-target="competences" data-ip="10.0.0.3">
+      <span class="node-label">Compétences</span>
+      <span class="node-sub">/competences</span>
+    </button>
+    <button class="node" data-target="projets" data-ip="10.0.0.4">
+      <span class="node-label">Projets</span>
+      <span class="node-sub">/projets</span>
+    </button>
+    <button class="node" data-target="parcours" data-ip="10.0.0.5">
+      <span class="node-label">Parcours</span>
+      <span class="node-sub">/parcours</span>
+    </button>
+    <button class="node" data-target="contact" data-ip="10.0.0.6">
+      <span class="node-label">Contact</span>
+      <span class="node-sub">/contact</span>
+    </button>
+    <button class="node" data-target="cv" data-ip="10.0.0.7">
+      <span class="node-label">CV</span>
+      <span class="node-sub">/cv.pdf</span>
+    </button>
+
+    <!-- La console en bas de l'écran -->
+    <p class="console" id="console">&gt; Cliquez sur un nœud pour l'interroger<span class="cursor">_</span></p>
+  </main>
+
+  <!-- Fond sombre derrière les panneaux -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- ===== PANNEAU : PROFIL ===== -->
+  <section class="panel" id="profil" aria-label="Profil">
+    <header class="panel-head">
+      <span class="http-ok">200 OK</span>
+      <span class="panel-path">GET /profil</span>
+      <button class="panel-close" aria-label="Fermer">✕</button>
+    </header>
+    <div class="panel-body">
+      <h2>Profil</h2>
+      <p class="lead">Passionné par les réseaux, la virtualisation et le développement web.</p>
+      <p>Élève ingénieur en 1<sup>re</sup> année de Génie Informatique à l'ENIAD Berkane, après un DUT Gestion des Réseaux &amp; Sécurité à l'EST Oujda.</p>
+      <ul class="facts">
+        <li><span>Localisation</span> Nador, Maroc</li>
+        <li><span>Formation</span> Cycle ingénieur — ENIAD Berkane</li>
+        <li><span>Domaines</span> Réseaux · Virtualisation · Web</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== PANNEAU : COMPÉTENCES ===== -->
+  <section class="panel" id="competences" aria-label="Compétences">
+    <header class="panel-head">
+      <span class="http-ok">200 OK</span>
+      <span class="panel-path">GET /competences</span>
+      <button class="panel-close" aria-label="Fermer">✕</button>
+    </header>
+    <div class="panel-body">
+      <h2>Compétences</h2>
+
+      <div class="skill-group">
+        <h3>Réseaux &amp; Sécurité</h3>
+        <ul class="tags">
+          <li>Proxy Squid</li><li>Authentification CAS</li>
+          <li>Sauvegarde &amp; restauration</li><li>Supervision des services</li>
+        </ul>
+      </div>
+      <div class="skill-group">
+        <h3>Systèmes &amp; Virtualisation</h3>
+        <ul class="tags">
+          <li>Linux (Ubuntu)</li><li>Windows</li><li>VirtualBox</li><li>Serveurs virtualisés</li>
+        </ul>
+      </div>
+      <div class="skill-group">
+        <h3>Développement</h3>
+        <ul class="tags">
+          <li>HTML</li><li>CSS</li><li>JavaScript</li><li>Java (POO)</li><li>Python (POO)</li><li>PHP</li>
+        </ul>
+      </div>
+      <div class="skill-group">
+        <h3>Bases de données</h3>
+        <ul class="tags">
+          <li>SQL</li><li>Oracle</li><li>Merise (MCD / MLD)</li>
+        </ul>
+      </div>
+      <div class="skill-group">
+        <h3>Outils</h3>
+        <ul class="tags">
+          <li>Git</li><li>GitHub</li><li>VS Code</li>
+        </ul>
+      </div>
+
+      <div class="skill-group">
+        <h3>Langues</h3>
+        <ul class="langs">
+          <li><span>Arabe</span><span class="bar" style="--level:100%"></span><span class="val">natif</span></li>
+          <li><span>Français</span><span class="bar" style="--level:80%"></span><span class="val">80 %</span></li>
+          <li><span>Espagnol</span><span class="bar" style="--level:30%"></span><span class="val">30 %</span></li>
+          <li><span>Anglais</span><span class="bar bar--none"></span><span class="val">technique</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PANNEAU : PROJETS (présentés comme des serveurs) ===== -->
+  <section class="panel" id="projets" aria-label="Projets">
+    <header class="panel-head">
+      <span class="http-ok">200 OK</span>
+      <span class="panel-path">GET /projets</span>
+      <button class="panel-close" aria-label="Fermer">✕</button>
+    </header>
+    <div class="panel-body">
+      <h2>Projets</h2>
+
+      <article class="server">
+        <div class="server-head">
+          <span class="led"></span>
+          <span class="server-name">srv-backup-chu</span>
+          <span class="server-status">déployé</span>
+        </div>
+        <h3>Solution de sauvegarde des données</h3>
+        <p class="meta">Stage de fin d'études · CHU Mohammed VI — Oujda · 2026</p>
+        <p>Conception et mise en place d'une solution de sauvegarde dans un environnement serveur Linux virtualisé : automatisation des sauvegardes, supervision des services, mécanismes de sécurité et de restauration des données.</p>
+        <ul class="tags"><li>Linux</li><li>Virtualisation</li><li>Automatisation</li><li>Supervision</li></ul>
+      </article>
+
+      <article class="server">
+        <div class="server-head">
+          <span class="led"></span>
+          <span class="server-name">srv-proxy-cas</span>
+          <span class="server-status">déployé</span>
+        </div>
+        <h3>Sécurisation des accès Web</h3>
+        <p class="meta">Projet de fin d'études · EST Oujda · 2026</p>
+        <p>Mise en place d'un serveur proxy Squid et d'un système d'authentification centralisée CAS pour contrôler et sécuriser les accès Web.</p>
+        <ul class="tags"><li>Squid</li><li>CAS</li><li>Proxy</li><li>Authentification</li></ul>
+      </article>
+
+      <article class="server">
+        <div class="server-head">
+          <span class="led"></span>
+          <span class="server-name">srv-rfid-nadigit</span>
+          <span class="server-status">déployé</span>
+        </div>
+        <h3>Système de pointage RFID</h3>
+        <p class="meta">Stage professionnel · Nadigit · 2025</p>
+        <p>Développement d'un système de pointage des employés basé sur la technologie RFID.</p>
+        <ul class="tags"><li>RFID</li><li>Pointage</li></ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== PANNEAU : PARCOURS ===== -->
+  <section class="panel" id="parcours" aria-label="Parcours">
+    <header class="panel-head">
+      <span class="http-ok">200 OK</span>
+      <span class="panel-path">GET /parcours</span>
+      <button class="panel-close" aria-label="Fermer">✕</button>
+    </header>
+    <div class="panel-body">
+      <h2>Parcours</h2>
+      <ol class="timeline">
+        <li><span class="date">2026 — …</span><strong>Cycle ingénieur — Génie Informatique</strong><em>ENIAD Berkane</em></li>
+        <li><span class="date">2026</span><strong>Stage de fin d'études</strong><em>CHU Mohammed VI — Oujda</em></li>
+        <li><span class="date">2025</span><strong>Stage professionnel</strong><em>Nadigit</em></li>
+        <li><span class="date">2024 — 2026</span><strong>DUT Gestion des Réseaux &amp; Sécurité</strong><em>EST Oujda</em></li>
+        <li><span class="date">2023 — 2024</span><strong>Baccalauréat Sciences Physiques</strong><em>Lycée Mohammed V</em></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===== PANNEAU : CONTACT ===== -->
+  <section class="panel" id="contact" aria-label="Contact">
+    <header class="panel-head">
+      <span class="http-ok">200 OK</span>
+      <span class="panel-path">GET /contact</span>
+      <button class="panel-close" aria-label="Fermer">✕</button>
+    </header>
+    <div class="panel-body">
+      <h2>Contact</h2>
+      <ul class="contact-list">
+        <li><span>Email</span><a href="mailto:medito1392006@gmail.com">medito1392006@gmail.com</a></li>
+        <li><span>GitHub</span><a href="https://github.com/ibnotahar-mhamed-ops" target="_blank" rel="noopener">ibnotahar-mhamed-ops</a></li>
+        <li><span>LinkedIn</span><a href="linkedin.com/in/m-hamed-ibno-tahar-381389352" target="_blank" rel="noopener">M'hamed Ibno Tahar</a></li>
+        <li><span>Localisation</span>Nador, Maroc</li>
+      </ul>
+    </div>
+  </section>
+    <!-- ===== PANNEAU : CV ===== -->
+  <section class="panel" id="cv" aria-label="CV">
+    <header class="panel-head">
+      <span class="http-ok">200 OK</span>
+      <span class="panel-path">GET /cv.pdf</span>
+      <button class="panel-close" aria-label="Fermer">✕</button>
+    </header>
+    <div class="panel-body">
+      <h2>CV</h2>
+      <p class="lead">Mon parcours, mes projets et mes compétences sur une page.</p>
+      <div class="cv-actions">
+        <a class="btn" href="assets/cv.pdf" download>⬇ Télécharger le CV</a>
+        <a class="btn btn--ghost" href="assets/cv.pdf" target="_blank" rel="noopener">↗ Ouvrir dans un onglet</a>
+      </div>
+      <iframe class="cv-frame" src="assets/cv.pdf#view=FitH" title="Aperçu du CV" loading="lazy"></iframe>
+    </div>
+  </section>
+
+  <script src="js/main.js" defer></script>
 </body>
 </html>
